@@ -3,6 +3,7 @@
 # Testing
 pytest
 pytest-asyncio
+httpx
 
 # Environment variables
 python-dotenv

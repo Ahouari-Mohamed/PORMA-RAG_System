@@ -1,6 +1,6 @@
 
 ===========================================================================
-STUDYRAG - RAG EVALUATION
+PORMA - RAG EVALUATION
 ===========================================================================
 Questions : 4
 Providers : 4
@@ -563,5 +563,5 @@ gemini: 3 tests réussis, temps moyen = 15223.59 ms
 openrouter: 3 tests réussis, temps moyen = 11188.14 ms
 
 Fichiers sauvegardés:
-C:\Users\dell\Documents\Data Analytics - AI\Projects\Distributed_Systems\studyrag\eval\results\evaluation_20261204_211003.json
-C:\Users\dell\Documents\Data Analytics - AI\Projects\Distributed_Systems\studyrag\eval\results\evaluation_20261204_211003.txt
+C:\Users\dell\Documents\Data Analytics - AI\Projects\Distributed_Systems\PORMA\eval\results\evaluation_20261204_211003.json
+C:\Users\dell\Documents\Data Analytics - AI\Projects\Distributed_Systems\PORMA\eval\results\evaluation_20261204_211003.txt

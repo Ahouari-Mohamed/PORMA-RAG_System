@@ -18,7 +18,7 @@ QDRANT_URL = os.getenv(
 # Name of the collection used to store document chunks.
 COLLECTION = os.getenv(
     "QDRANT_COLLECTION",
-    "studyrag_chunks",
+    "PORMA_chunks",
 )
 
 # Dimension of the embedding vectors.

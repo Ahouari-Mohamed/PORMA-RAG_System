@@ -27,7 +27,7 @@ def test_complete_rag_pipeline():
 
     events = []
 
-    print("\nEnvoi de la question au gateway StudyRAG...\n")
+    print("\nEnvoi de la question au gateway PORMA...\n")
 
     with httpx.Client(timeout=180.0) as client:
 

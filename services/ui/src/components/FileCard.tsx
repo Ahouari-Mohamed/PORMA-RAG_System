@@ -20,7 +20,7 @@ function getTypeLabel(attachment: ChatAttachment): string {
   if (attachment.kind === 'word' || ext === 'doc' || ext === 'docx') return 'Word';
   if (attachment.kind === 'pdf' || ext === 'pdf') return 'PDF';
   if (attachment.kind === 'image') return ext ? ext.toUpperCase() : 'Image';
-  if (ext === 'csv' || ext === 'tsv') return 'Sheet';
+  if (ext === 'csv' || ext === 'tsv') return 'Tableau';
   if (ext === 'json' || ext === 'xml') return ext.toUpperCase();
 
   const codeLabels: Record<string, string> = {
@@ -99,7 +99,7 @@ export const FileCard: React.FC<FileCardProps> = ({
         <button
           type="button"
           onClick={() => onRemove(attachment.id)}
-          aria-label={`Remove ${attachment.name}`}
+          aria-label={`Supprimer ${attachment.name}`}
           className="absolute -top-1.5 -right-1.5 z-10 w-5 h-5 rounded-full bg-zinc-900 hover:bg-black text-white border border-white/25 shadow-md flex items-center justify-center transition-colors"
         >
           <X className="w-3 h-3" />

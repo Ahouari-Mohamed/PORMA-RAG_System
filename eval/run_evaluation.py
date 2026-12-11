@@ -460,7 +460,7 @@ def main(timestamp):
 
     print("\n" + "=" * 75)
 
-    print("STUDYRAG - RAG EVALUATION")
+    print("PORMA - RAG EVALUATION")
 
     print("=" * 75)
 

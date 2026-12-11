@@ -1,10 +1,10 @@
-name: studyrag
+name: PORMA
 
 services:
   # ---Infrastructure
   qdrant:
     image: qdrant/qdrant:latest
-    ports: ["6333:6333"]
+    ports: ["${QDRANT_PORT:-6333}:6333"]
     volumes: ["qdrant_data:/qdrant/storage"]
 
   rabbitmq:
@@ -53,13 +53,13 @@ services:
   embedding:
     build: ./services/embedding
     env_file: .env
-    ports: ["8002:8000"]
+    ports: ["${EMBEDDING_PORT:-8002}:8000"]
     volumes: ["hf_cache:/root/.cache/huggingface"]
 
   ingestion:
     build: ./services/ingestion
     env_file: .env
-    ports: ["8001:8000"]
+    ports: ["${INGESTION_PORT:-8001}:8000"]
     volumes: ["uploads:/data/uploads"]
     depends_on:
       rabbitmq:
@@ -87,7 +87,7 @@ services:
   retrieval:
     build: ./services/retrieval
     env_file: .env
-    ports: ["8003:8000"]
+    ports: ["${RETRIEVAL_PORT:-8003}:8000"]
     depends_on:
       - qdrant
       - embedding
@@ -100,14 +100,14 @@ services:
       context: .
       dockerfile: services/llm-gateway/Dockerfile
     env_file: .env
-    ports: ["8004:8000"]
+    ports: ["${LLM_GATEWAY_PORT:-8004}:8000"]
 
   gateway:
     build:
       context: .
       dockerfile: services/gateway/Dockerfile
     env_file: .env
-    ports: ["8000:8000"]
+    ports: ["${GATEWAY_PORT:-8000}:8000"]
     depends_on:
       - retrieval
       - llm-gateway
@@ -118,13 +118,23 @@ services:
     env_file: .env
     environment:
       QDRANT_URL: ""
-    ports: ["3000:3000"]
+    ports: ["${UI_PORT:-3000}:3000"]
     depends_on:
       - gateway
 
 volumes:
   qdrant_data:
+    external: true
+    name: studyrag_qdrant_data
   ollama_data:
+    external: true
+    name: studyrag_ollama_data
   hf_cache:
-  uploads:
+    external: true
+    name: studyrag_hf_cache
   reranker_cache:
+    external: true
+    name: studyrag_reranker_cache
+  uploads:
+    external: true
+    name: studyrag_uploads

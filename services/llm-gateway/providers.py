@@ -34,5 +34,5 @@ PROVIDERS: dict[str, dict[str, object]] = {
     },
 }
 
-_configured_fallbacks = os.getenv("FALLBACK_CHAIN", "groq,gemini,ollama")
+_configured_fallbacks = os.getenv("FALLBACK_CHAIN", "groq,gemini,openrouter,ollama")
 FALLBACK = [provider.strip().lower() for provider in _configured_fallbacks.split(",") if provider.strip()]

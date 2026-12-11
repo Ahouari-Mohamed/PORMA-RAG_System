@@ -47,10 +47,10 @@ const IMAGE_MIME_TYPES = new Set([
 ]);
 
 export function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024) return `${bytes} o`;
   const kb = bytes / 1024;
-  if (kb < 1024) return `${Math.round(kb)} KB`;
-  return `${(kb / 1024).toFixed(1)} MB`;
+  if (kb < 1024) return `${Math.round(kb)} Ko`;
+  return `${(kb / 1024).toFixed(1)} Mo`;
 }
 
 export function getExtension(filename: string): string {
@@ -66,7 +66,7 @@ function readFileAsBase64(file: File): Promise<string> {
       const commaIdx = result.indexOf(',');
       resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
     };
-    reader.onerror = () => reject(new Error(`Failed to read "${file.name}".`));
+    reader.onerror = () => reject(new Error(`Impossible de lire « ${file.name} ».`));
     reader.readAsDataURL(file);
   });
 }
@@ -77,12 +77,12 @@ function readFileAsText(file: File): Promise<string> {
     reader.onload = () => {
       const raw = typeof reader.result === 'string' ? reader.result : '';
       if (raw.length > MAX_TEXT_CHARS) {
-        resolve(raw.slice(0, MAX_TEXT_CHARS) + '\n\n[Truncated for context window]');
+        resolve(raw.slice(0, MAX_TEXT_CHARS) + '\n\n[Tronqué pour la fenêtre de contexte]');
       } else {
         resolve(raw);
       }
     };
-    reader.onerror = () => reject(new Error(`Failed to read "${file.name}".`));
+    reader.onerror = () => reject(new Error(`Impossible de lire « ${file.name} ».`));
     reader.readAsText(file);
   });
 }
@@ -97,12 +97,12 @@ export async function processUploadedFiles(
 
   for (const file of files) {
     if (existingCount + attachments.length >= MAX_ATTACHMENTS_PER_MESSAGE) {
-      errors.push(`Maximum ${MAX_ATTACHMENTS_PER_MESSAGE} files per message reached.`);
+      errors.push(`Maximum ${MAX_ATTACHMENTS_PER_MESSAGE} fichiers par message atteint.`);
       break;
     }
 
     if (file.size > MAX_FILE_SIZE_BYTES) {
-      errors.push(`"${file.name}" exceeds the 8 MB size limit.`);
+      errors.push(`« ${file.name} » dépasse la limite de 8 Mo.`);
       continue;
     }
 
@@ -149,12 +149,12 @@ export async function processUploadedFiles(
     } else if (mime.startsWith('text/') || TEXT_EXTENSIONS.has(ext)) {
       const textContent = await readFileAsText(file);
       const nonEmptyLines = textContent.split(/\r?\n/);
-      let metaLines: string[] = [`${nonEmptyLines.length} lines`, formatFileSize(file.size)];
+      let metaLines: string[] = [`${nonEmptyLines.length} lignes`, formatFileSize(file.size)];
       if (ext === 'csv' || ext === 'tsv') {
         const delimiter = ext === 'tsv' ? '\t' : ',';
         const rows = nonEmptyLines.filter((l) => l.trim().length > 0);
         const colCount = rows[0] ? rows[0].split(delimiter).length : 0;
-        metaLines = [`${Math.max(0, rows.length - 1)} rows`, `${colCount} columns`];
+        metaLines = [`${Math.max(0, rows.length - 1)} lignes`, `${colCount} colonnes`];
       }
       attachments.push({
         id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -167,7 +167,7 @@ export async function processUploadedFiles(
       });
     } else {
       errors.push(
-        `"${file.name}" is not supported. Upload PDF, Word (.docx), images, or code/notes (.txt, .md, .py, .java, .kt, .sql, .csv, .json).`
+        `« ${file.name} » n'est pas pris en charge. Importez un PDF, Word (.docx), image ou fichier texte/code (.txt, .md, .py, .java, .kt, .sql, .csv, .json).`
       );
     }
   }

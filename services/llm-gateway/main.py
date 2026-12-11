@@ -2,6 +2,7 @@
 import asyncio
 import json
 import logging
+import math
 import os
 import time
 from collections.abc import AsyncIterator
@@ -9,7 +10,7 @@ from typing import Any
 
 from fastapi import FastAPI, Header
 from fastapi.responses import StreamingResponse
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, Timeout as OpenAITimeout
 from pydantic import BaseModel, ConfigDict, Field
 
 from providers import FALLBACK, PROVIDERS
@@ -36,6 +37,7 @@ class CircuitBreaker:
         self.reset_after = reset_after
         self._failures: dict[str, int] = {}
         self._open_until: dict[str, float] = {}
+        self._in_flight: dict[str, int] = {}
         self._lock = asyncio.Lock()
 
     async def is_open(self, provider: str) -> bool:
@@ -61,6 +63,39 @@ class CircuitBreaker:
             self._failures.pop(provider, None)
             self._open_until.pop(provider, None)
 
+    async def enter(self, provider: str) -> None:
+        async with self._lock:
+            self._in_flight[provider] = self._in_flight.get(provider, 0) + 1
+
+    async def exit(self, provider: str) -> None:
+        async with self._lock:
+            current = self._in_flight.get(provider, 0)
+            if current <= 1:
+                self._in_flight.pop(provider, None)
+            else:
+                self._in_flight[provider] = current - 1
+
+    def snapshot(self, provider: str) -> dict[str, Any]:
+        now = time.monotonic()
+        until = self._open_until.get(provider, 0.0)
+        failures = self._failures.get(provider, 0)
+        in_flight = self._in_flight.get(provider, 0)
+        if until > now:
+            status = "open"
+            retry_after_s = max(1, math.ceil(until - now))
+        elif failures > 0 or in_flight >= 2:
+            status = "degraded"
+            retry_after_s = 0
+        else:
+            status = "healthy"
+            retry_after_s = 0
+        return {
+            "status": status,
+            "failures": failures,
+            "in_flight": in_flight,
+            "retry_after_s": retry_after_s,
+        }
+
 
 circuit_breaker = CircuitBreaker(
     threshold=max(1, int(os.getenv("CIRCUIT_BREAKER_FAILURES", "3"))),
@@ -81,10 +116,11 @@ async def stream_one(
 ) -> AsyncIterator[str]:
     config = PROVIDERS[provider_id]
     timeout = float(config["timeout"])
+    connect_timeout = float(os.getenv("LLM_CONNECT_TIMEOUT_SECONDS", "5.0"))
     async with AsyncOpenAI(
         base_url=str(config["base_url"]),
         api_key=api_key or "ollama",
-        timeout=timeout,
+        timeout=OpenAITimeout(timeout, connect=connect_timeout),
         max_retries=0,
     ) as client:
         response = await client.chat.completions.create(
@@ -126,6 +162,7 @@ async def chat_events(req: ChatRequest, user_key: str | None) -> AsyncIterator[s
             continue
 
         first_token = False
+        await circuit_breaker.enter(provider_id)
         try:
             async for token in stream_one(
                 provider_id,
@@ -168,6 +205,8 @@ async def chat_events(req: ChatRequest, user_key: str | None) -> AsyncIterator[s
                     }
                 )
                 return
+        finally:
+            await circuit_breaker.exit(provider_id)
 
     yield _sse(
         {
@@ -192,16 +231,21 @@ async def chat(
 
 @app.get("/providers")
 def providers() -> dict[str, list[dict[str, Any]]]:
-    return {
-        "providers": [
+    items: list[dict[str, Any]] = []
+    for provider_id, config in PROVIDERS.items():
+        env_key = config["env_key"]
+        configured = (not bool(config["needs_key"])) or bool(os.getenv(str(env_key), ""))
+        cb = circuit_breaker.snapshot(provider_id)
+        items.append(
             {
                 "id": provider_id,
                 "default_model": config["model"],
                 "needs_key": config["needs_key"],
+                "configured": configured,
+                **cb,
             }
-            for provider_id, config in PROVIDERS.items()
-        ]
-    }
+        )
+    return {"providers": items}
 
 
 @app.get("/health")

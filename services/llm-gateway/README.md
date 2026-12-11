@@ -1,6 +1,6 @@
 # LLM gateway
 
-This service is the only StudyRAG component that calls language models. The other services call `POST /chat` and receive a Server-Sent Events (SSE) stream. The container listens on port `8000`; the project Compose setup exposes it at `http://localhost:8004`.
+This service is the only PORMA component that calls language models. The other services call `POST /chat` and receive a Server-Sent Events (SSE) stream. The container listens on port `8000`; the project Compose setup exposes it at `http://localhost:8004`.
 
 ## Providers and models
 

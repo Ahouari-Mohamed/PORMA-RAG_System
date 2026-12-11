@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import type { IncomingMessage, ServerResponse } from 'http';
 import { createClient } from '@supabase/supabase-js';
 import { validateAcademicEmail } from '../utils/academicEmail.js';
+import { probeGatewayHealth } from './gatewayClient.js';
 
 export type ApiRequest = IncomingMessage & {
   body?: unknown;
@@ -192,18 +193,30 @@ export function getBearerToken(req: ApiRequest): string {
   return authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
 }
 
-export function handleHealth(_req: ApiRequest, res: ApiResponse): void {
-  const hasKey = Boolean(
-    process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'MY_GEMINI_API_KEY'
-  );
+export async function handleHealth(_req: ApiRequest, res: ApiResponse): Promise<void> {
   const supabaseCfg = getSupabaseServerConfig();
+  const health = await probeGatewayHealth();
   sendJson(res, 200, {
     ok: true,
-    configured: hasKey,
+    configured: health.gatewayReady,
+    gatewayReady: health.gatewayReady,
+    retrievalReady: health.retrievalReady,
+    llmGatewayReady: health.llmGatewayReady,
     model: MODEL_NAME,
-    qdrantConfigured: Boolean(process.env.QDRANT_URL),
     supabaseAuthConfigured: supabaseCfg.configured,
   });
+}
+
+export function getVerifiedStudent(req: ApiRequest): VerifiedStudentSession | null {
+  const supabaseCfg = getSupabaseServerConfig();
+  if (!supabaseCfg.configured) {
+    return null;
+  }
+  const token = getBearerToken(req);
+  if (!token) {
+    return null;
+  }
+  return verifyStudentSessionToken(token, supabaseCfg.supabaseKey);
 }
 
 export function handleAuthConfig(_req: ApiRequest, res: ApiResponse): void {
@@ -221,7 +234,7 @@ export async function handleAuthLogin(req: ApiRequest, res: ApiResponse): Promis
     sendJson(res, 503, {
       error:
         supabaseCfg.configError ||
-        'Supabase database authentication is not configured yet.',
+        'L\'authentification Supabase n\'est pas encore configurée.',
     });
     return;
   }
@@ -230,7 +243,7 @@ export async function handleAuthLogin(req: ApiRequest, res: ApiResponse): Promis
   try {
     body = await readJsonBody<{ email?: string; password?: string }>(req);
   } catch {
-    sendJson(res, 400, { error: 'Invalid JSON request body.' });
+    sendJson(res, 400, { error: 'Corps de requête JSON invalide.' });
     return;
   }
 
@@ -240,13 +253,13 @@ export async function handleAuthLogin(req: ApiRequest, res: ApiResponse): Promis
   const emailCheck = validateAcademicEmail(rawEmail, supabaseCfg.academicDomains);
   if (!emailCheck.valid) {
     sendJson(res, 400, {
-      error: emailCheck.reason || 'Please enter a valid university email address.',
+      error: emailCheck.reason || 'Veuillez saisir une adresse e-mail universitaire valide.',
     });
     return;
   }
 
   if (!password) {
-    sendJson(res, 400, { error: 'Password is required.' });
+    sendJson(res, 400, { error: 'Le mot de passe est requis.' });
     return;
   }
 
@@ -266,18 +279,18 @@ export async function handleAuthLogin(req: ApiRequest, res: ApiResponse): Promis
       ) {
         sendJson(res, 503, {
           error:
-            'Database verification function is not installed yet. Run supabase/students_auth.sql in your Supabase SQL Editor.',
+            'La fonction de vérification de la base de données n\'est pas encore installée. Exécutez supabase/students_auth.sql dans l\'éditeur SQL Supabase.',
         });
         return;
       }
-      sendJson(res, 500, { error: 'Unable to verify credentials against database.' });
+      sendJson(res, 500, { error: 'Impossible de vérifier les identifiants dans la base de données.' });
       return;
     }
 
     const row = Array.isArray(data) ? data[0] : data;
     if (!row || !row.status || row.status === 'invalid_credentials') {
       sendJson(res, 401, {
-        error: 'Invalid university email or password.',
+        error: 'E-mail universitaire ou mot de passe incorrect.',
         code: 'INVALID_CREDENTIALS',
       });
       return;
@@ -286,7 +299,7 @@ export async function handleAuthLogin(req: ApiRequest, res: ApiResponse): Promis
     if (row.status === 'inactive_account') {
       sendJson(res, 403, {
         error:
-          'Your student account is not active right now. Please contact your university administrator to activate access.',
+          'Votre compte étudiant n\'est pas actif actuellement. Contactez l\'administrateur de votre université.',
         code: 'INACTIVE_ACCOUNT',
       });
       return;
@@ -300,24 +313,24 @@ export async function handleAuthLogin(req: ApiRequest, res: ApiResponse): Promis
       const yearNum = Number(row.academic_year);
       const ordinalYear =
         yearNum === 1
-          ? '1st-year'
+          ? '1re année'
           : yearNum === 2
-          ? '2nd-year'
+          ? '2e année'
           : Number.isFinite(yearNum)
-          ? `Year ${yearNum}`
+          ? `${yearNum}e année`
           : '';
 
       let friendlyCohortMsg =
-        'PORMA is currently open only to 3rd-year Bachelor students. If you think your enrollment details need updating, please contact your university administrator.';
+        'PORMA est actuellement réservé aux étudiants en 3e année de Bachelor. Si vos informations d\'inscription doivent être mises à jour, contactez votre administration.';
 
       if (row.program_level === 'master') {
         friendlyCohortMsg =
-          'PORMA is currently reserved for 3rd-year Bachelor students. Your account is listed under the Master program, so access is not enabled for this workspace.';
+          'PORMA est actuellement réservé aux étudiants en 3e année de Bachelor. Votre compte est inscrit en Master.';
       } else if (row.program_level === 'doctorate') {
         friendlyCohortMsg =
-          'PORMA is currently reserved for 3rd-year Bachelor students. Your account is listed under the Doctorate program, so access is not enabled for this workspace.';
+          'PORMA est actuellement réservé aux étudiants en 3e année de Bachelor. Votre compte est inscrit en Doctorat.';
       } else if (row.program_level === 'bachelor' && ordinalYear) {
-        friendlyCohortMsg = `PORMA is currently open only to 3rd-year Bachelor students. Your account is enrolled as a ${ordinalYear} Bachelor student.`;
+        friendlyCohortMsg = `PORMA est actuellement réservé aux étudiants en 3e année de Bachelor. Votre compte est inscrit en ${ordinalYear} de Bachelor.`;
       }
 
       sendJson(res, 403, {
@@ -328,7 +341,7 @@ export async function handleAuthLogin(req: ApiRequest, res: ApiResponse): Promis
     }
 
     if (row.status !== 'ok' || !row.student_id || !row.email) {
-      sendJson(res, 401, { error: 'Invalid university email or password.' });
+      sendJson(res, 401, { error: 'E-mail universitaire ou mot de passe incorrect.' });
       return;
     }
 
@@ -344,7 +357,7 @@ export async function handleAuthLogin(req: ApiRequest, res: ApiResponse): Promis
     sendJson(res, 200, { token, student: studentProfile });
   } catch (err) {
     console.error('Login verification error:', err);
-    sendJson(res, 500, { error: 'Unable to verify student credentials.' });
+    sendJson(res, 500, { error: 'Impossible de vérifier les identifiants étudiant.' });
   }
 }
 
@@ -387,14 +400,14 @@ export function authorizeChatRequest(req: ApiRequest, res: ApiResponse): boolean
 
   const token = getBearerToken(req);
   if (!token) {
-    sendJson(res, 401, { error: '3rd-year Bachelor student sign-in is required.' });
+    sendJson(res, 401, { error: 'Connexion étudiant (3e année Bachelor) requise.' });
     return false;
   }
 
   const verified = verifyStudentSessionToken(token, supabaseCfg.supabaseKey);
   if (!verified) {
     sendJson(res, 401, {
-      error: 'Invalid or expired student session. Please sign in again.',
+      error: 'Session étudiant invalide ou expirée. Veuillez vous reconnecter.',
     });
     return false;
   }
@@ -402,7 +415,7 @@ export function authorizeChatRequest(req: ApiRequest, res: ApiResponse): boolean
   const emailCheck = validateAcademicEmail(verified.email, supabaseCfg.academicDomains);
   if (!emailCheck.valid) {
     sendJson(res, 403, {
-      error: emailCheck.reason || 'Access requires a valid university email address.',
+      error: emailCheck.reason || 'L\'accès nécessite une adresse e-mail universitaire valide.',
     });
     return false;
   }

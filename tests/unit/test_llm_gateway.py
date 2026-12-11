@@ -149,3 +149,132 @@ async def test_unknown_provider_returns_invalid_provider_error():
             "message": "The requested provider is not supported.",
         }
     ]
+
+
+@pytest.mark.asyncio
+async def test_circuit_breaker_snapshot_reflects_stress_and_open_cooldown():
+    breaker = main.CircuitBreaker(threshold=2, reset_after=30)
+
+    assert breaker.snapshot("ollama")["status"] == "healthy"
+
+    await breaker.enter("ollama")
+    assert breaker.snapshot("ollama")["status"] == "healthy"
+    await breaker.enter("ollama")
+    snap_busy = breaker.snapshot("ollama")
+    assert snap_busy["status"] == "degraded"
+    assert snap_busy["in_flight"] == 2
+    await breaker.exit("ollama")
+    await breaker.exit("ollama")
+    assert breaker.snapshot("ollama")["status"] == "healthy"
+
+    await breaker.record_failure("ollama")
+    snap_err = breaker.snapshot("ollama")
+    assert snap_err["status"] == "degraded"
+    assert snap_err["failures"] == 1
+
+    await breaker.record_failure("ollama")
+    snap_open = breaker.snapshot("ollama")
+    assert snap_open["status"] == "open"
+    assert snap_open["retry_after_s"] >= 1
+
+
+@pytest.mark.asyncio
+async def test_chat_events_releases_in_flight_on_fallback(monkeypatch):
+    monkeypatch.setattr(main, "FALLBACK", ["groq"])
+    monkeypatch.setenv("GROQ_API_KEY", "test-groq-key")
+
+    async def fake_stream(provider, model, api_key, messages, temperature):
+        if provider == "ollama":
+            raise RuntimeError("ollama overloaded")
+        yield "fallback ok"
+
+    monkeypatch.setattr(main, "stream_one", fake_stream)
+    req = main.ChatRequest(provider="ollama", messages=[{"role": "user", "content": "hi"}])
+
+    events = [parse_event(event) async for event in main.chat_events(req, None)]
+
+    assert events[-1]["type"] == "done"
+    assert events[-1]["provider_used"] == "groq"
+    assert events[-1]["fallback"] is True
+    assert main.circuit_breaker.snapshot("ollama")["status"] == "degraded"
+    assert main.circuit_breaker.snapshot("ollama")["in_flight"] == 0
+    assert main.circuit_breaker.snapshot("groq")["status"] == "healthy"
+    assert main.circuit_breaker.snapshot("groq")["in_flight"] == 0
+
+
+def test_default_fallback_order_is_groq_gemini_openrouter_ollama(monkeypatch):
+    import importlib
+    import providers
+
+    monkeypatch.delenv("FALLBACK_CHAIN", raising=False)
+    reloaded = importlib.reload(providers)
+    assert reloaded.FALLBACK == ["groq", "gemini", "openrouter", "ollama"]
+
+
+@pytest.mark.asyncio
+async def test_falls_back_in_order_on_timeout_and_connection_errors(monkeypatch):
+    monkeypatch.setattr(main, "FALLBACK", ["groq", "gemini", "openrouter", "ollama"])
+    monkeypatch.setenv("GROQ_API_KEY", "k-groq")
+    monkeypatch.setenv("GEMINI_API_KEY", "k-gemini")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k-openrouter")
+    attempts = []
+
+    async def fake_stream(provider, model, api_key, messages, temperature):
+        attempts.append(provider)
+        if provider == "ollama":
+            raise TimeoutError("request took too long")
+        if provider == "groq":
+            raise ConnectionError("no connection")
+        if provider == "gemini":
+            raise TimeoutError("gemini timed out")
+        yield "Réponse OpenRouter"
+
+    monkeypatch.setattr(main, "stream_one", fake_stream)
+    req = main.ChatRequest(provider="ollama", messages=[{"role": "user", "content": "bonjour"}])
+
+    events = [parse_event(event) async for event in main.chat_events(req, None)]
+
+    assert attempts == ["ollama", "groq", "gemini", "openrouter"]
+    assert events[0] == {"type": "token", "text": "Réponse OpenRouter"}
+    assert events[-1]["type"] == "done"
+    assert events[-1]["provider_used"] == "openrouter"
+    assert events[-1]["fallback"] is True
+
+
+@pytest.mark.asyncio
+async def test_stream_one_constructs_async_openai_client_without_timeout_typeerror(monkeypatch):
+    class _Delta:
+        content = "OK"
+
+    class _Choice:
+        delta = _Delta()
+
+    class _Chunk:
+        choices = [_Choice()]
+
+    class _FakeStream:
+        def __aiter__(self):
+            return self
+
+        async def __anext__(self):
+            if getattr(self, "_done", False):
+                raise StopAsyncIteration
+            self._done = True
+            return _Chunk()
+
+    async def fake_create(self, **kwargs):
+        return _FakeStream()
+
+    monkeypatch.setattr(main.AsyncOpenAI, "chat", property(lambda self: type("_Chat", (), {"completions": type("_Comp", (), {"create": fake_create})()})()))
+
+    tokens = [
+        tok
+        async for tok in main.stream_one(
+            "groq",
+            None,
+            "test-key",
+            [{"role": "user", "content": "hi"}],
+            0.2,
+        )
+    ]
+    assert tokens == ["OK"]

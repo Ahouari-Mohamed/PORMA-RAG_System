@@ -30,7 +30,7 @@ function getArtifactTypeLabel(type: ArtifactType): string {
     case 'flashcards':
       return 'Flashcards';
     case 'study_sheet':
-      return 'Study sheet';
+      return 'Fiche de révision';
     case 'code':
       return 'Code';
   }
@@ -78,7 +78,7 @@ export const ArtifactCard: React.FC<ArtifactCardProps> = ({
             : 'bg-white/[0.04] border-white/[0.09] text-zinc-200'
         }`}
       >
-        <span>{isActive ? 'Opened' : 'Open'}</span>
+        <span>{isActive ? 'Ouvert' : 'Ouvrir'}</span>
         <ArrowUpRight className="w-3.5 h-3.5" />
       </span>
     </button>
@@ -105,7 +105,7 @@ export const ArtifactLoadingCard: React.FC<ArtifactLoadingCardProps> = ({
             {title}
           </div>
           <div className="mt-0.5 text-[12px] text-zinc-400 truncate">
-            Building {getArtifactTypeLabel(artifactType)} artifact...
+            Création de l&apos;artefact {getArtifactTypeLabel(artifactType)}...
           </div>
         </div>
       </div>

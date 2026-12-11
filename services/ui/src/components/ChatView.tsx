@@ -14,8 +14,8 @@ import {
   Course,
   Lecture,
   PormaArtifact,
+  ProviderId,
   QcmSavedProgress,
-  StudyMode,
 } from '../types';
 import { PromptComposer } from './PromptComposer';
 import { FileCard } from './FileCard';
@@ -44,15 +44,17 @@ interface ChatViewProps {
   chat: ChatThread;
   course: Course;
   lecture: Lecture | null;
-  studyMode: StudyMode;
+  studentName?: string | null;
+  provider: ProviderId;
+  providersRefreshKey?: number;
   isStreaming: boolean;
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
-  onSendMessage: (content: string, attachments?: ChatAttachment[], mode?: StudyMode) => void;
+  onSendMessage: (content: string, attachments?: ChatAttachment[], provider?: ProviderId) => void;
   onStopStreaming: () => void;
   onRetryLast: () => void;
   onChangeLecture: (lectureId: string | null) => void;
-  onChangeStudyMode: (mode: StudyMode) => void;
+  onChangeProvider: (provider: ProviderId) => void;
   onNewChat: () => void;
 }
 
@@ -92,12 +94,12 @@ const CodeBlock: React.FC<{ children?: React.ReactNode; className?: string }> = 
           {copied ? (
             <>
               <Check className="w-3 h-3 text-emerald-400" />
-              <span>Copied</span>
+              <span>Copié</span>
             </>
           ) : (
             <>
               <Copy className="w-3 h-3" />
-              <span>Copy</span>
+              <span>Copier</span>
             </>
           )}
         </button>
@@ -148,14 +150,16 @@ export const ChatView: React.FC<ChatViewProps> = ({
   chat,
   course,
   lecture,
-  studyMode,
+  studentName = null,
+  provider,
+  providersRefreshKey = 0,
   isStreaming,
   sidebarOpen,
   onToggleSidebar,
   onSendMessage,
   onStopStreaming,
   onRetryLast,
-  onChangeStudyMode,
+  onChangeProvider,
 }) => {
   const scrollEndRef = useRef<HTMLDivElement>(null);
   const [activeArtifactId, setActiveArtifactId] = useState<string | null>(null);
@@ -227,8 +231,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
             <button
               type="button"
               onClick={onToggleSidebar}
-              title="Open sidebar"
-              aria-label="Open sidebar"
+              title="Ouvrir le panneau latéral"
+              aria-label="Ouvrir le panneau latéral"
               className="p-1.5 rounded-lg bg-[#121318]/90 border border-white/10 text-zinc-300 hover:text-white transition-colors"
             >
               <PanelLeftOpen className="w-4 h-4" />
@@ -258,7 +262,20 @@ export const ChatView: React.FC<ChatViewProps> = ({
                         {msg.content}
                       </div>
                     </div>
-                    <PersonaAvatar src={USER_AVATAR_SRC} alt="Yassine Ayoubi" fallback="YA" />
+                    <PersonaAvatar
+                      src={USER_AVATAR_SRC}
+                      alt={studentName || 'Étudiant'}
+                      fallback={
+                        studentName
+                          ? studentName
+                              .split(/\s+/)
+                              .filter(Boolean)
+                              .slice(0, 2)
+                              .map((p) => p[0]?.toUpperCase() || '')
+                              .join('')
+                          : 'ET'
+                      }
+                    />
                   </div>
                 );
               }
@@ -267,7 +284,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
               return (
                 <div key={msg.id} className="flex items-start gap-3">
-                  <PersonaAvatar src={ASSISTANT_AVATAR_SRC} alt="PORMA Professor" fallback="PR" />
+                  <PersonaAvatar src={ASSISTANT_AVATAR_SRC} alt="Professeur PORMA" fallback="PR" />
 
                   <div className="flex-1 min-w-0">
                     {msg.pipelineSteps && msg.pipelineSteps.length > 0 && (
@@ -290,7 +307,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-red-500/20 hover:bg-red-500/30 text-[12px] font-medium text-red-100 transition-colors shrink-0"
                         >
                           <RotateCcw className="w-3 h-3" />
-                          <span>Retry</span>
+                          <span>Réessayer</span>
                         </button>
                       </div>
                     ) : segments.length > 0 ? (
@@ -345,7 +362,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                       isStreaming &&
                       (!msg.pipelineSteps || msg.pipelineSteps.length === 0) && (
                         <div className="py-1.5 flex items-center gap-2 text-[13px] text-zinc-400">
-                          <span>Thinking through lecture notes...</span>
+                          <span>Analyse des notes de cours...</span>
                         </div>
                       )
                     )}
@@ -361,18 +378,18 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   type="button"
                   onClick={() =>
                     onSendMessage(
-                      'Generate a 5-question interactive QCM artifact based on this topic.'
+                      'Génère un artefact QCM interactif de 20 questions en français sur ce sujet.'
                     )
                   }
                   className="px-3 py-1 rounded-full bg-[#121318] border border-white/[0.09] text-[12px] text-zinc-300 hover:text-white hover:border-white/20 transition-colors whitespace-nowrap shrink-0"
                 >
-                  Generate QCM
+                  Générer un QCM
                 </button>
                 <button
                   type="button"
                   onClick={() =>
                     onSendMessage(
-                      'Create a 6-card interactive Flashcards artifact covering these key ideas.'
+                      'Crée un artefact Flashcards interactif de 10 cartes en français sur ces notions clés.'
                     )
                   }
                   className="px-3 py-1 rounded-full bg-[#121318] border border-white/[0.09] text-[12px] text-zinc-300 hover:text-white hover:border-white/20 transition-colors whitespace-nowrap shrink-0"
@@ -383,19 +400,19 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   type="button"
                   onClick={() =>
                     onSendMessage(
-                      'Create a concise Study Sheet artifact summarizing formulas, rules, and pitfalls.'
+                      'Crée une fiche de révision concise en français résumant les formules, règles et pièges.'
                     )
                   }
                   className="px-3 py-1 rounded-full bg-[#121318] border border-white/[0.09] text-[12px] text-zinc-300 hover:text-white hover:border-white/20 transition-colors whitespace-nowrap shrink-0"
                 >
-                  Study sheet
+                  Fiche de révision
                 </button>
                 <button
                   type="button"
-                  onClick={() => onSendMessage('Give me a concrete Python or SQL example for this.')}
+                  onClick={() => onSendMessage('Donne-moi un exemple concret en Python ou SQL en français.')}
                   className="px-3 py-1 rounded-full bg-[#121318] border border-white/[0.09] text-[12px] text-zinc-300 hover:text-white hover:border-white/20 transition-colors whitespace-nowrap shrink-0"
                 >
-                  Show a code example
+                  Exemple de code
                 </button>
               </div>
             )}
@@ -410,18 +427,19 @@ export const ChatView: React.FC<ChatViewProps> = ({
             <PromptComposer
               placeholder={
                 lecture
-                  ? `Follow up on ${lecture.code} ${lecture.title}, ask for a QCM, or drop files...`
-                  : 'Ask a follow-up, request a QCM or flashcards, or attach files...'
+                  ? `Approfondir ${lecture.code} ${lecture.title}, demander un QCM ou déposer un fichier...`
+                  : 'Poser une question de suivi, demander un QCM ou joindre un fichier...'
               }
               lectures={course.lectures}
               selectedLecture={lecture}
-              studyMode={studyMode}
+              provider={provider}
+              providersRefreshKey={providersRefreshKey}
               isStreaming={isStreaming}
               showModulePicker={false}
               formClassName="w-full"
-              onChangeStudyMode={onChangeStudyMode}
-              onSubmit={(content, attachments, mode) =>
-                onSendMessage(content, attachments, mode)
+              onChangeProvider={onChangeProvider}
+              onSubmit={(content, attachments, selectedProvider) =>
+                onSendMessage(content, attachments, selectedProvider)
               }
               onStopStreaming={onStopStreaming}
             />

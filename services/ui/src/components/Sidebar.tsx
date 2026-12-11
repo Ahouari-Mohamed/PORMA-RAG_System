@@ -189,7 +189,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       )}
 
       <aside
-        aria-label="Course and chat navigation"
+        aria-label="Navigation des cours et des discussions"
         style={{ '--sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}
         className={`fixed md:relative inset-y-0 left-0 z-40 flex flex-col bg-transparent backdrop-blur-md border-r border-white/[0.08] shrink-0 ${
           isResizing ? 'transition-none' : 'transition-[width,transform] duration-200 ease-out'
@@ -204,7 +204,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={onGoHome}
-            title="PORMA — Prompt-based Retrieval and Organized Material Assistant"
+            title="PORMA — Assistant pédagogique et recherche documentaire"
             className="flex items-center text-white hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-md px-1 py-0.5 whitespace-nowrap shrink-0"
           >
             <span className="text-[15px] font-semibold tracking-tight">PORMA</span>
@@ -214,8 +214,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => setSearchOpen((prev) => !prev)}
-              title="Search chats"
-              aria-label="Search chats"
+              title="Rechercher dans les discussions"
+              aria-label="Rechercher dans les discussions"
               aria-pressed={searchOpen}
               className={`p-1.5 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                 searchOpen
@@ -229,8 +229,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onToggleSidebar}
-              title="Collapse sidebar"
-              aria-label="Collapse sidebar"
+              title="Réduire le panneau latéral"
+              aria-label="Réduire le panneau latéral"
               className="p-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <svg
@@ -269,8 +269,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     }
                   }
                 }}
-                placeholder="Search chat titles..."
-                aria-label="Search chat titles"
+                placeholder="Rechercher un titre de discussion..."
+                aria-label="Rechercher un titre de discussion"
                 className="w-full bg-transparent px-2 py-1.5 text-[12.5px] text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
               />
               <button
@@ -283,8 +283,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     setSearchOpen(false);
                   }
                 }}
-                title={searchQuery ? 'Clear search' : 'Close search'}
-                aria-label={searchQuery ? 'Clear search' : 'Close search'}
+                title={searchQuery ? 'Effacer la recherche' : 'Fermer la recherche'}
+                aria-label={searchQuery ? 'Effacer la recherche' : 'Fermer la recherche'}
                 className="p-1.5 text-zinc-400 hover:text-white transition-colors shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
@@ -301,7 +301,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13.5px] font-medium text-zinc-200 hover:text-white hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 whitespace-nowrap"
           >
             <Plus className="w-4 h-4 text-zinc-300 shrink-0" />
-            <span>New chat</span>
+            <span>Nouvelle discussion</span>
           </button>
         </div>
 
@@ -310,13 +310,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="mt-3 flex flex-col flex-1 min-h-0">
             <div className="px-4 mb-1.5 flex items-center justify-between">
               <span className="text-[11.5px] font-medium text-zinc-500">
-                {normalizedQuery ? `Matching chats (${filteredChats.length})` : 'All chats'}
+                {normalizedQuery ? `Discussions correspondantes (${filteredChats.length})` : 'Toutes les discussions'}
               </span>
             </div>
             <div className="flex-1 min-h-0 overflow-y-auto quri-scrollbar px-2 space-y-0.5 pb-2">
               {filteredChats.length === 0 ? (
                 <p className="px-2.5 py-3 text-[12.5px] text-zinc-500">
-                  No chats match &ldquo;{searchQuery.trim()}&rdquo;
+                  Aucune discussion ne correspond à « {searchQuery.trim()} »
                 </p>
               ) : (
                 filteredChats.map((chat) => {
@@ -345,8 +345,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           e.stopPropagation();
                           onDeleteChat(chat.id);
                         }}
-                        title="Delete chat"
-                        aria-label={`Delete chat ${chat.title}`}
+                        title="Supprimer la discussion"
+                        aria-label={`Supprimer la discussion ${chat.title}`}
                         className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 p-1.5 mr-1 rounded text-zinc-500 hover:text-red-400 transition-opacity"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -360,7 +360,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ) : (
           <div className="mt-4 flex flex-col flex-1 min-h-0">
             <div className="px-4 mb-1.5 flex items-center justify-between">
-              <span className="text-[11.5px] font-medium text-zinc-500">Enrolled courses</span>
+              <span className="text-[11.5px] font-medium text-zinc-500">Cours inscrits</span>
             </div>
 
             <div className="px-2 shrink-0">
@@ -408,11 +408,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {!searchOpen && (
           <div className="pt-2.5 pb-2 border-t border-white/[0.06] shrink-0">
             <div className="px-4 mb-1">
-              <span className="text-[11.5px] font-medium text-zinc-500">Recent chats</span>
+              <span className="text-[11.5px] font-medium text-zinc-500">Discussions récentes</span>
             </div>
             <div className="max-h-[146px] overflow-y-auto quri-scrollbar px-2 space-y-0.5">
               {chats.length === 0 ? (
-                <p className="px-2.5 py-2 text-[12px] text-zinc-500">No recent conversations</p>
+                <p className="px-2.5 py-2 text-[12px] text-zinc-500">Aucune discussion récente</p>
               ) : (
                 chats.map((chat) => {
                   const isActive = activeChatId === chat.id;
@@ -438,8 +438,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           e.stopPropagation();
                           onDeleteChat(chat.id);
                         }}
-                        title="Delete chat"
-                        aria-label={`Delete chat ${chat.title}`}
+                        title="Supprimer la discussion"
+                        aria-label={`Supprimer la discussion ${chat.title}`}
                         className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 p-1.5 mr-1 rounded text-zinc-500 hover:text-red-400 transition-opacity"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -461,13 +461,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <p className="text-[12.5px] font-semibold text-white truncate">{userName}</p>
                 )}
                 <p className="text-[12px] font-medium text-zinc-200 truncate">
-                  {userEmail || 'Guest preview'}
+                  {userEmail || 'Mode aperçu invité'}
                 </p>
                 <p className="text-[11px] text-zinc-400 mt-0.5 flex items-center justify-between gap-2">
                   <span className="truncate">
-                    {isAuthenticated ? `${course.title} · Bachelor Year 3` : course.title}
+                    {isAuthenticated ? `${course.title} · Bachelor 3e année` : course.title}
                   </span>
-                  <span className="tabular-nums shrink-0">{course.lectures.length} lectures</span>
+                  <span className="tabular-nums shrink-0">{course.lectures.length} modules</span>
                 </p>
               </div>
               <div className="pt-1.5 space-y-0.5">
@@ -480,7 +480,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[12.5px] text-zinc-300 hover:text-white hover:bg-white/[0.06] transition-colors"
                 >
                   <BookMarked className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>Browse course syllabus</span>
+                  <span>Parcourir le programme</span>
                 </button>
                 <button
                   type="button"
@@ -491,7 +491,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[12.5px] text-zinc-300 hover:text-white hover:bg-white/[0.06] transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>Clear chat history</span>
+                  <span>Effacer l&apos;historique</span>
                 </button>
                 {isAuthenticated ? (
                   <button
@@ -503,7 +503,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[12.5px] text-red-300 hover:text-red-200 hover:bg-red-500/10 transition-colors"
                   >
                     <LogOut className="w-3.5 h-3.5 text-red-400" />
-                    <span>Sign out</span>
+                    <span>Se déconnecter</span>
                   </button>
                 ) : (
                   <button
@@ -515,7 +515,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[12.5px] text-blue-300 hover:text-blue-200 hover:bg-[#2589FF]/15 transition-colors"
                   >
                     <LogIn className="w-3.5 h-3.5 text-[#2589FF]" />
-                    <span>Sign in with academic email</span>
+                    <span>Connexion universitaire</span>
                   </button>
                 )}
               </div>
@@ -530,12 +530,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="flex items-center gap-2 min-w-0">
               <CircleUser className="w-[18px] h-[18px] text-zinc-300 shrink-0 stroke-[1.7]" />
               <span className="text-[12.5px] text-zinc-300 truncate">
-                {userEmail || 'Academic Sign-In'}
+                {userEmail || 'Connexion académique'}
               </span>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <span
-                title={serverReady ? 'Tutor backend connected' : 'Checking backend status'}
+                title={serverReady ? 'Serveur tuteur connecté' : 'Vérification du serveur'}
                 className={`w-2 h-2 rounded-full ${
                   serverReady === false ? 'bg-amber-500' : 'bg-[#2589FF]'
                 }`}
@@ -551,11 +551,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             role="separator"
             tabIndex={0}
             aria-orientation="vertical"
-            aria-label="Resize sidebar"
+            aria-label="Redimensionner le panneau latéral"
             aria-valuemin={MIN_WIDTH}
             aria-valuemax={MAX_WIDTH}
             aria-valuenow={sidebarWidth}
-            title="Drag to resize sidebar (double-click to expand or reset)"
+            title="Glisser pour redimensionner (double-clic pour réinitialiser)"
             onPointerDown={handleResizeStart}
             onDoubleClick={handleResizeDoubleClick}
             onKeyDown={handleResizeKeyDown}

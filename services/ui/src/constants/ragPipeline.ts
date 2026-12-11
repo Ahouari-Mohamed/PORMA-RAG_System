@@ -7,48 +7,48 @@ export const RAG_STEP_DEFINITIONS: Array<{
 }> = [
   {
     id: 'receiving_question',
-    label: 'Receiving question',
-    description: "Capture the user's message.",
+    label: 'Réception de la question',
+    description: 'Réception du message, de la clé de cours et des pièces jointes par la passerelle.',
   },
   {
     id: 'preparing_request',
-    label: 'Preparing request',
-    description: 'Include selected course, provider, model, and conversation history.',
+    label: 'Préparation de la requête',
+    description: 'Validation du filtre de cours Qdrant, du fournisseur IA, du top_k et de l\'historique.',
   },
   {
     id: 'searching_documents',
-    label: 'Searching documents',
-    description: 'Convert the question into an embedding.',
+    label: 'Analyse des documents',
+    description: 'Vectorisation de la question via le service d\'embedding (BAAI/bge-m3).',
   },
   {
     id: 'retrieving_context',
-    label: 'Retrieving context',
-    description: 'Search Qdrant for the most relevant chunks, filtered by course if selected.',
+    label: 'Récupération du contexte',
+    description: 'Recherche vectorielle dans Qdrant et reranking cross-encoder des meilleurs extraits.',
   },
   {
     id: 'preparing_prompt',
-    label: 'Preparing prompt',
-    description: 'Combine retrieved passages, conversation history, and the question.',
+    label: 'Construction du prompt',
+    description: 'Assemblage des extraits Qdrant récupérés, des pièces jointes et de l\'historique.',
   },
   {
     id: 'generating_answer',
-    label: 'Generating answer',
-    description: 'Send the prompt to the selected AI provider.',
+    label: 'Génération de la réponse',
+    description: 'Appel en direct du LLM Gateway avec basculement automatique si nécessaire.',
   },
   {
     id: 'streaming_response',
-    label: 'Streaming response',
-    description: 'Display the AI answer progressively, token by token.',
+    label: 'Diffusion de la réponse',
+    description: 'Affichage progressif de la réponse mot par mot.',
   },
   {
     id: 'displaying_sources',
-    label: 'Displaying sources',
-    description: 'Show cited documents, course names, pages, and relevance scores.',
+    label: 'Affichage des sources',
+    description: 'Présentation des documents cités, modules, pages et scores de pertinence.',
   },
   {
     id: 'completed',
-    label: 'Completed',
-    description: 'Display provider, model, response time, and fallback status if applicable.',
+    label: 'Terminé',
+    description: 'Affichage du fournisseur, du modèle, du temps de réponse et du repli éventuel.',
   },
 ];
 
@@ -63,7 +63,8 @@ export function applyRagStepUpdate(
   steps: RagPipelineStepState[] | undefined,
   stepId: RagPipelineStepId,
   status: RagStepStatus,
-  detail?: string
+  detail?: string,
+  durationMs?: number
 ): RagPipelineStepState[] {
   const base = steps && steps.length === RAG_STEP_DEFINITIONS.length
     ? steps
@@ -75,6 +76,7 @@ export function applyRagStepUpdate(
           ...step,
           status,
           detail: detail !== undefined ? detail : step.detail,
+          durationMs: durationMs !== undefined ? durationMs : step.durationMs,
         }
       : step
   );

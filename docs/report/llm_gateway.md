@@ -1,6 +1,6 @@
 # LLM gateway and model evaluation
 
-The LLM gateway is the StudyRAG boundary to language models. It accepts a provider, optional model override, temperature, and conversation messages at `POST /chat`. The response uses Server-Sent Events (SSE): token events carry generated text, followed by a completion event with the provider and model used, fallback status, time to first token (TTFT), and total elapsed time. `GET /providers` lets the UI present the configured choices, while `/health` supports service checks.
+The LLM gateway is the PORMA boundary to language models. It accepts a provider, optional model override, temperature, and conversation messages at `POST /chat`. The response uses Server-Sent Events (SSE): token events carry generated text, followed by a completion event with the provider and model used, fallback status, time to first token (TTFT), and total elapsed time. `GET /providers` lets the UI present the configured choices, while `/health` supports service checks.
 
 All configured providers expose an OpenAI-compatible chat API, so one asynchronous client handles Ollama, Groq, Gemini and OpenRouter. The registry keeps each provider's endpoint, model, key requirement, and timeout in one place. Model names are configurable because provider catalogs can change. Ollama defaults to `qwen2.5:3b`; cloud providers use server-side environment keys when no per-request key is provided.
 
@@ -23,7 +23,7 @@ On this machine, increasing concurrency from one to eight raised median TTFT by 
 
 ## Limits and remaining evaluation
 
-Local Ollama keeps prompts on the machine and can work without a cloud account, but its response time depends on available CPU/GPU resources. Cloud providers move inference off-device, which can improve local responsiveness, but StudyRAG sends the conversation content to the selected provider and depends on that provider's service, key, and quota. The gateway reports the provider actually used so a fallback is visible to the caller.
+Local Ollama keeps prompts on the machine and can work without a cloud account, but its response time depends on available CPU/GPU resources. Cloud providers move inference off-device, which can improve local responsiveness, but PORMA sends the conversation content to the selected provider and depends on that provider's service, key, and quota. The gateway reports the provider actually used so a fallback is visible to the caller.
 
 The prompt spot-check used one shared system instruction and three cases per model: a French question with a French context, a question whose requested year was absent from the context, and a grounded selective-repeat question. Each model answered the French question in French and abstained on the missing year. Gemma cited both supported answers; Qwen 2.5 3B and Llama 3.2 3B cited the grounded English answer but omitted the citation in French.
 

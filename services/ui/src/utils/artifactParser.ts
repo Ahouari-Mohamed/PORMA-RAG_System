@@ -218,7 +218,7 @@ export function parseMessageSegments(messageId: string, rawContent: string): Mes
       segments.push({
         kind: 'artifact-loading',
         artifactType: normalizeArtifactType(attrs.type),
-        title: attrs.title?.trim() || 'Preparing interactive artifact',
+        title: attrs.title?.trim() || 'Préparation de l\'artefact interactif',
       });
       cursor = rawContent.length;
       break;
@@ -276,9 +276,9 @@ export function getArtifactMetaLabel(artifact: PormaArtifact): string {
     case 'qcm':
       return `QCM · ${artifact.questions.length} question${artifact.questions.length === 1 ? '' : 's'}`;
     case 'flashcards':
-      return `Flashcards · ${artifact.cards.length} card${artifact.cards.length === 1 ? '' : 's'}`;
+      return `Flashcards · ${artifact.cards.length} carte${artifact.cards.length === 1 ? '' : 's'}`;
     case 'study_sheet':
-      return `Study sheet · ${artifact.sections.length} section${artifact.sections.length === 1 ? '' : 's'}`;
+      return `Fiche de révision · ${artifact.sections.length} section${artifact.sections.length === 1 ? '' : 's'}`;
     case 'code':
       return `Code · ${artifact.language}`;
   }
@@ -292,7 +292,7 @@ export function artifactToMarkdown(artifact: PormaArtifact): string {
       lines.push(`## ${idx + 1}. ${q.question}`);
       q.options.forEach((opt, oIdx) => {
         const letter = String.fromCharCode(65 + oIdx);
-        const mark = q.correctIndices.includes(oIdx) ? ' (Correct)' : '';
+        const mark = q.correctIndices.includes(oIdx) ? ' (Exact)' : '';
         lines.push(`- **${letter}.** ${opt}${mark}`);
       });
       lines.push('', `> ${q.explanation}`, '');
@@ -303,9 +303,9 @@ export function artifactToMarkdown(artifact: PormaArtifact): string {
   if (artifact.type === 'flashcards') {
     const lines = [`# ${artifact.title}`, ''];
     artifact.cards.forEach((c, idx) => {
-      lines.push(`## Card ${idx + 1}: ${c.front}`);
+      lines.push(`## Carte ${idx + 1} : ${c.front}`);
       lines.push(c.back);
-      if (c.hint) lines.push(`*Hint: ${c.hint}*`);
+      if (c.hint) lines.push(`*Indice : ${c.hint}*`);
       lines.push('');
     });
     return lines.join('\n');

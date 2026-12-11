@@ -96,7 +96,7 @@ export function validateAcademicEmail(
       valid: false,
       normalizedEmail,
       domain: '',
-      reason: 'Enter a valid academic email address.',
+      reason: 'Saisissez une adresse e-mail académique valide.',
     };
   }
 
@@ -109,7 +109,7 @@ export function validateAcademicEmail(
       normalizedEmail,
       domain,
       reason:
-        'Personal email providers are not accepted. Please use your academic or university email (e.g. name@etu.univ.ac.ma or name@university.edu).',
+        'Les adresses e-mail personnelles ne sont pas acceptées. Utilisez votre adresse universitaire (ex. nom@etu.univ.ac.ma ou nom@university.edu).',
     };
   }
 
@@ -158,6 +158,6 @@ export function validateAcademicEmail(
     normalizedEmail,
     domain,
     reason:
-      'Please use a recognized academic email domain (.edu, .ac.*, .edu.*, or an institutional university domain).',
+      'Veuillez utiliser un domaine e-mail universitaire reconnu (.edu, .ac.*, .edu.*, ou un domaine institutionnel).',
   };
 }

@@ -24,7 +24,7 @@ EMBED_DIM = int(
 )
 
 app = FastAPI(
-    title="StudyRAG Embedding Service",
+    title="PORMA Embedding Service",
 )
 
 

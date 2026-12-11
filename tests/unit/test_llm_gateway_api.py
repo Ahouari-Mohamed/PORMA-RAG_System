@@ -1,6 +1,7 @@
 import sys
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 
@@ -21,6 +22,30 @@ def test_providers_endpoint_lists_all_five_providers():
         "gemini",
         "openrouter",
     }
+    for provider in providers:
+        assert provider["status"] in {"healthy", "degraded", "open"}
+        assert "configured" in provider
+        assert "failures" in provider
+        assert "in_flight" in provider
+        assert "retry_after_s" in provider
+
+
+@pytest.mark.asyncio
+async def test_providers_endpoint_reports_degraded_and_open_states(monkeypatch):
+    breaker = main.CircuitBreaker(threshold=2, reset_after=45)
+    monkeypatch.setattr(main, "circuit_breaker", breaker)
+    await breaker.record_failure("groq")
+
+    res_degraded = TestClient(main.app).get("/providers").json()["providers"]
+    groq_degraded = next(p for p in res_degraded if p["id"] == "groq")
+    assert groq_degraded["status"] == "degraded"
+    assert groq_degraded["failures"] == 1
+
+    await breaker.record_failure("groq")
+    res_open = TestClient(main.app).get("/providers").json()["providers"]
+    groq_open = next(p for p in res_open if p["id"] == "groq")
+    assert groq_open["status"] == "open"
+    assert groq_open["retry_after_s"] >= 1
 
 
 def test_chat_rejects_invalid_request_before_streaming():

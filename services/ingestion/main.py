@@ -1,11 +1,14 @@
+import base64
 import json
 import os
 import uuid
 from pathlib import Path
 
+import fitz
 import pika
 import redis
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel
 
 
 # ============================================================
@@ -13,7 +16,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 # ============================================================
 
 app = FastAPI(
-    title="StudyRAG Ingestion Service",
+    title="PORMA Ingestion Service",
 )
 
 # Read service connection settings from environment variables.
@@ -236,3 +239,33 @@ def get_job(job_id: str):
         )
 
     return job
+
+
+class ExtractPdfRequest(BaseModel):
+    filename: str = "document.pdf"
+    data: str
+
+
+@app.post("/extract")
+def extract_pdf_text(req: ExtractPdfRequest):
+    """Extract selectable text from a base64-encoded PDF attachment without ingesting it."""
+    try:
+        pdf_bytes = base64.b64decode(req.data)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid base64 payload")
+
+    try:
+        pages: list[str] = []
+        with fitz.open(stream=pdf_bytes, filetype="pdf") as doc:
+            for idx, page in enumerate(doc, start=1):
+                txt = page.get_text("text").strip()
+                if txt:
+                    pages.append(f"[Page {idx}]\n{txt}")
+        text = "\n\n".join(pages)
+        return {
+            "filename": req.filename,
+            "pages_extracted": len(pages),
+            "text": text[:100_000],
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"PDF extraction failed: {exc}")

@@ -28,7 +28,7 @@ def main() -> None:
     providers = sorted({row["provider"] for row in rows})
     colors = plt.get_cmap("tab10")
     fig, axes = plt.subplots(1, len(metrics), figsize=(13, 4.4), constrained_layout=True)
-    fig.suptitle("StudyRAG LLM gateway benchmark", fontsize=15, fontweight="bold")
+    fig.suptitle("PORMA LLM gateway benchmark", fontsize=15, fontweight="bold")
 
     for ax, (column, title, ylabel) in zip(axes, metrics, strict=True):
         for index, provider in enumerate(providers):

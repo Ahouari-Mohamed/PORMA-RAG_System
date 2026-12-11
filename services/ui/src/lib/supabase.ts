@@ -21,7 +21,7 @@ export async function loadSupabaseConfig(): Promise<SupabaseRuntimeConfig> {
         return {
           configured: false,
           academicDomains: [],
-          configError: `Backend API endpoint (/api/auth/config) did not return JSON${detail}.`,
+          configError: `Le point d'accès (/api/auth/config) n'a pas renvoyé de JSON${detail}.`,
         };
       }
       const data = (await res.json()) as Partial<SupabaseRuntimeConfig>;
@@ -36,7 +36,7 @@ export async function loadSupabaseConfig(): Promise<SupabaseRuntimeConfig> {
     .catch(() => ({
       configured: false,
       academicDomains: [],
-      configError: 'Unable to reach /api/auth/config.',
+      configError: 'Impossible de joindre /api/auth/config.',
     }))
     .finally(() => {
       configPromise = null;

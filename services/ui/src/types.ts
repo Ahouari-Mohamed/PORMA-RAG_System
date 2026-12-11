@@ -1,10 +1,35 @@
+export interface CourseDocumentInfo {
+  file: string;
+  chunkCount: number;
+  pages: number[];
+}
+
+export interface CourseExcerptInfo {
+  file: string;
+  page: number | null;
+  chunkIndex: number;
+  text: string;
+}
+
+export interface CourseRetrievalAnswer {
+  question: string;
+  answer: string;
+  sources: RagSourceCitation[];
+  updatedAt: number;
+}
+
 export interface Lecture {
   id: string;
   code: string;
   title: string;
-  overview: string;
-  topics: string[];
-  keyTerms: string[];
+  qdrantCourse: string;
+  totalChunks?: number;
+  documentCount?: number;
+  documents?: Array<string | CourseDocumentInfo>;
+  retrievedPreview?: string;
+  retrievedExcerpts?: CourseExcerptInfo[];
+  lastRetrievalAnswer?: CourseRetrievalAnswer;
+  detailsLoaded?: boolean;
   scheduleDate?: string;
   scheduleTime?: string;
 }
@@ -17,7 +42,20 @@ export interface Course {
   lectures: Lecture[];
 }
 
-export type StudyMode = 'standard' | 'concise' | 'deep_dive' | 'exam_prep';
+export type ProviderId = 'ollama' | 'groq' | 'gemini' | 'openrouter';
+
+export type ProviderStatusValue = 'healthy' | 'degraded' | 'open';
+
+export interface ProviderInfo {
+  id: ProviderId;
+  default_model: string;
+  needs_key: boolean;
+  configured: boolean;
+  status: ProviderStatusValue;
+  failures: number;
+  in_flight: number;
+  retry_after_s: number;
+}
 
 export interface ChatAttachment {
   id: string;
@@ -49,13 +87,18 @@ export interface RagPipelineStepState {
   description: string;
   status: RagStepStatus;
   detail?: string;
+  durationMs?: number;
 }
 
 export interface RagSourceCitation {
   id: string;
   documentTitle: string;
   courseName: string;
+  courseKey?: string;
   page: string;
+  chunkIndex?: number;
+  vectorScore?: number;
+  rerankScore?: number;
   relevanceScore: number;
   snippet: string;
   sourceType: 'lecture' | 'file' | 'qdrant';
@@ -66,7 +109,11 @@ export interface RagCompletionMeta {
   model: string;
   primaryModel: string;
   responseTimeMs: number;
+  retrievalTimeMs?: number;
+  ttftMs?: number;
   fallbackUsed: boolean;
+  chatId?: string | null;
+  studentId?: string | null;
 }
 
 export interface ChatMessage {
@@ -75,7 +122,7 @@ export interface ChatMessage {
   content: string;
   createdAt: number;
   attachments?: ChatAttachment[];
-  studyMode?: StudyMode;
+  provider?: ProviderId;
   pipelineSteps?: RagPipelineStepState[];
   sources?: RagSourceCitation[];
   completionMeta?: RagCompletionMeta;

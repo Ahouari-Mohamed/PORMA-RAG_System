@@ -4,18 +4,25 @@
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { COURSE_DATA } from './data/courseData';
+import {
+  COURSE_DATA,
+  LiveCourseOverview,
+  mergeLiveCoursesWithReferences,
+} from './data/courseData';
 import {
   ChatAttachment,
   ChatMessage,
   ChatThread,
+  Course,
+  CourseDocumentInfo,
+  CourseExcerptInfo,
   Lecture,
+  ProviderId,
   QuickActionType,
   RagCompletionMeta,
   RagPipelineStepId,
   RagSourceCitation,
   RagStepStatus,
-  StudyMode,
 } from './types';
 import { Sidebar } from './components/Sidebar';
 import { HomeCanvas } from './components/HomeCanvas';
@@ -39,6 +46,17 @@ const LEGACY_SEED_IDS = new Set([
 
 function getStorageKey(userId?: string | null): string {
   return userId ? `${STORAGE_KEY_PREFIX}_${userId}` : STORAGE_KEY_PREFIX;
+}
+
+function createChatUuid(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
 }
 
 function loadStoredChats(storageKey: string): ChatThread[] {
@@ -68,6 +86,8 @@ export default function App() {
   } = useAuth();
 
   const chatStorageKey = getStorageKey(student?.id);
+  const [course, setCourse] = useState<Course>(COURSE_DATA);
+  const [loadingModuleKey, setLoadingModuleKey] = useState<string | null>(null);
   const [chats, setChats] = useState<ChatThread[]>(() => loadStoredChats(chatStorageKey));
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [selectedLectureId, setSelectedLectureId] = useState<string | null>(null);
@@ -75,9 +95,11 @@ export default function App() {
   const [courseModalOpen, setCourseModalOpen] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [serverReady, setServerReady] = useState<boolean | null>(null);
-  const [studyMode, setStudyMode] = useState<StudyMode>('standard');
+  const [provider, setProvider] = useState<ProviderId>('ollama');
+  const [providersRefreshKey, setProvidersRefreshKey] = useState(0);
 
   const abortControllerRef = useRef<AbortController | null>(null);
+  const loadedCourseDetailsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     setChats(loadStoredChats(chatStorageKey));
@@ -122,18 +144,104 @@ export default function App() {
       .catch(() => {
         if (active) setServerReady(false);
       });
+
+    fetch('/api/courses')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { courses?: LiveCourseOverview[] } | null) => {
+        if (!active || !data || !Array.isArray(data.courses)) return;
+        setCourse((prev) => ({
+          ...prev,
+          lectures: mergeLiveCoursesWithReferences(prev.lectures, data.courses!),
+        }));
+      })
+      .catch(() => {
+        // Keep course key references when retrieval is temporarily unreachable
+      });
+
     return () => {
       active = false;
     };
   }, []);
 
-  const activeChat = chats.find((c) => c.id === activeChatId) || null;
   const selectedLecture =
-    COURSE_DATA.lectures.find((l) => l.id === selectedLectureId) || null;
+    course.lectures.find((l) => l.id === selectedLectureId) || null;
+
+  const activeChat = chats.find((c) => c.id === activeChatId) || null;
 
   const activeChatLecture = activeChat?.lectureId
-    ? COURSE_DATA.lectures.find((l) => l.id === activeChat.lectureId) || null
+    ? course.lectures.find((l) => l.id === activeChat.lectureId) || null
     : null;
+
+  useEffect(() => {
+    if (!selectedLecture) return;
+    const courseKey = selectedLecture.qdrantCourse;
+    if (!courseKey || loadedCourseDetailsRef.current.has(courseKey)) return;
+
+    let active = true;
+    loadedCourseDetailsRef.current.add(courseKey);
+    setLoadingModuleKey(courseKey);
+
+    fetch(`/api/courses/${encodeURIComponent(courseKey)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            course?: string;
+            total_chunks?: number;
+            document_count?: number;
+            documents?: Array<{ file: string; chunk_count: number; pages: number[] }>;
+            excerpts?: Array<{ file: string; page: number | null; chunk_index: number; text: string }>;
+          } | null
+        ) => {
+          if (!active || !data) {
+            if (active && !data) loadedCourseDetailsRef.current.delete(courseKey);
+            return;
+          }
+          const docs: CourseDocumentInfo[] = Array.isArray(data.documents)
+            ? data.documents.map((d) => ({
+                file: d.file,
+                chunkCount: d.chunk_count,
+                pages: Array.isArray(d.pages) ? d.pages : [],
+              }))
+            : [];
+          const excerpts: CourseExcerptInfo[] = Array.isArray(data.excerpts)
+            ? data.excerpts.map((ex) => ({
+                file: ex.file,
+                page: ex.page ?? null,
+                chunkIndex: ex.chunk_index ?? 0,
+                text: ex.text,
+              }))
+            : [];
+
+          setCourse((prev) => ({
+            ...prev,
+            lectures: prev.lectures.map((lec) =>
+              lec.qdrantCourse === courseKey
+                ? {
+                    ...lec,
+                    totalChunks: data.total_chunks ?? lec.totalChunks,
+                    documentCount: data.document_count ?? docs.length,
+                    documents: docs,
+                    retrievedExcerpts: excerpts,
+                    retrievedPreview: excerpts[0]?.text || lec.retrievedPreview,
+                    detailsLoaded: true,
+                  }
+                : lec
+            ),
+          }));
+        }
+      )
+      .catch(() => {
+        loadedCourseDetailsRef.current.delete(courseKey);
+      })
+      .finally(() => {
+        if (active) setLoadingModuleKey((prev) => (prev === courseKey ? null : prev));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedLecture]);
 
   const streamAssistantReply = useCallback(
     async (
@@ -142,7 +250,7 @@ export default function App() {
       assistantMsgId: string,
       lecture: Lecture | null,
       actionType: QuickActionType | 'chat' = 'chat',
-      mode: StudyMode = 'standard'
+      selectedProvider: ProviderId = 'ollama'
     ) => {
       abortControllerRef.current?.abort();
       const controller = new AbortController();
@@ -174,39 +282,48 @@ export default function App() {
           headers.Authorization = `Bearer ${accessToken}`;
         }
 
+        const latestUserMessage = [...historyMessages].reverse().find((m) => m.role === 'user');
+        if (!latestUserMessage) {
+          setIsStreaming(false);
+          return;
+        }
+        const latestUserIdx = historyMessages.lastIndexOf(latestUserMessage);
+        const priorHistory = historyMessages
+          .slice(0, latestUserIdx)
+          .filter((m) => !m.error && m.content.trim().length > 0)
+          .map((m) => ({
+            role: m.role,
+            content: m.content,
+          }));
+
+        let accumulatedAnswer = '';
+        let latestSources: RagSourceCitation[] = [];
+
         const response = await fetch('/api/chat', {
           method: 'POST',
           headers,
           signal: controller.signal,
           body: JSON.stringify({
-            courseTitle: COURSE_DATA.title,
+            question: latestUserMessage.content,
+            course: lecture?.qdrantCourse ?? null,
+            top_k: 3,
+            provider: selectedProvider,
             actionType,
-            studyMode: mode,
-            lecture: lecture
-              ? {
-                  code: lecture.code,
-                  title: lecture.title,
-                  overview: lecture.overview,
-                  topics: lecture.topics,
-                  keyTerms: lecture.keyTerms,
-                }
-              : null,
-            messages: historyMessages.map((m) => ({
-              role: m.role,
-              content: m.content,
-              attachments: m.attachments?.map((att) => ({
-                name: att.name,
-                mimeType: att.mimeType,
-                kind: att.kind,
-                data: att.data,
-                textContent: att.textContent,
-              })),
+            history: priorHistory,
+            attachments: (latestUserMessage.attachments ?? []).map((att) => ({
+              name: att.name,
+              mimeType: att.mimeType,
+              kind: att.kind,
+              ...(att.textContent !== undefined ? { textContent: att.textContent } : {}),
+              ...(att.data !== undefined ? { data: att.data } : {}),
             })),
+            chat_id: chatId,
+            student_id: student?.id ?? null,
           }),
         });
 
         if (!response.ok) {
-          let errorText = `Request failed with status ${response.status}`;
+          let errorText = `La requête a échoué (statut ${response.status})`;
           try {
             const errJson = await response.json();
             if (errJson?.error) errorText = errJson.error;
@@ -235,9 +352,9 @@ export default function App() {
               m.pipelineSteps,
               'streaming_response',
               'error',
-              'No response stream received from server.'
+              'Aucun flux de réponse reçu du serveur.'
             ),
-            error: 'No response stream received from server.',
+            error: 'Aucun flux de réponse reçu du serveur.',
           }));
           setIsStreaming(false);
           return;
@@ -267,11 +384,12 @@ export default function App() {
                     step: RagPipelineStepId;
                     status: RagStepStatus;
                     detail?: string;
+                    durationMs?: number;
                   }
                 | { type: 'sources'; sources: RagSourceCitation[] }
                 | { type: 'meta'; meta: RagCompletionMeta }
-                | { type: 'delta'; text?: string }
-                | { type: 'error'; error?: string }
+                | { type: 'delta' | 'token'; text?: string }
+                | { type: 'error'; error?: string; message?: string }
                 | { type: 'done' };
 
               if (evt.type === 'step') {
@@ -281,28 +399,49 @@ export default function App() {
                     m.pipelineSteps,
                     evt.step,
                     evt.status,
-                    evt.detail
+                    evt.detail,
+                    evt.durationMs
                   ),
                 }));
               } else if (evt.type === 'sources') {
+                latestSources = Array.isArray(evt.sources) ? evt.sources : [];
                 updateAssistantMessage((m) => ({
                   ...m,
-                  sources: evt.sources,
+                  sources: latestSources,
                 }));
               } else if (evt.type === 'meta') {
                 updateAssistantMessage((m) => ({
                   ...m,
                   completionMeta: evt.meta,
                 }));
-              } else if (evt.type === 'delta' && evt.text) {
+              } else if ((evt.type === 'delta' || evt.type === 'token') && evt.text) {
+                accumulatedAnswer += evt.text;
                 updateAssistantMessage((m) => ({
                   ...m,
                   content: m.content + evt.text,
                 }));
-              } else if (evt.type === 'error' && evt.error) {
+              } else if (evt.type === 'error') {
+                const errMsg = evt.error || evt.message || 'Échec de la génération.';
                 updateAssistantMessage((m) => ({
                   ...m,
-                  error: evt.error,
+                  error: errMsg,
+                }));
+              } else if (evt.type === 'done' && lecture && accumulatedAnswer.trim()) {
+                setCourse((prev) => ({
+                  ...prev,
+                  lectures: prev.lectures.map((lec) =>
+                    lec.qdrantCourse === lecture.qdrantCourse
+                      ? {
+                          ...lec,
+                          lastRetrievalAnswer: {
+                            question: latestUserMessage.content,
+                            answer: accumulatedAnswer.trim(),
+                            sources: latestSources,
+                            updatedAt: Date.now(),
+                          },
+                        }
+                      : lec
+                  ),
                 }));
               }
             } catch {
@@ -315,7 +454,7 @@ export default function App() {
           return;
         }
         const message =
-          err instanceof Error ? err.message : 'Unable to reach PORMA tutor service.';
+          err instanceof Error ? err.message : 'Impossible de joindre le service tuteur PORMA.';
         updateAssistantMessage((m) => {
           const active = m.pipelineSteps?.find((s) => s.status === 'active')?.id || 'preparing_request';
           return {
@@ -326,9 +465,10 @@ export default function App() {
         });
       } finally {
         setIsStreaming(false);
+        setProvidersRefreshKey((prev) => prev + 1);
       }
     },
-    [getAccessToken]
+    [getAccessToken, student?.id]
   );
 
   const handleStartChat = useCallback(
@@ -337,27 +477,20 @@ export default function App() {
       actionType?: QuickActionType,
       overrideLecture?: Lecture | null,
       attachments: ChatAttachment[] = [],
-      mode: StudyMode = studyMode
+      selectedProvider: ProviderId = provider
     ) => {
       const effectiveLecture =
         overrideLecture !== undefined
           ? overrideLecture
           : actionType
-          ? selectedLecture ?? COURSE_DATA.lectures[0] ?? null
+          ? selectedLecture ?? course.lectures[0] ?? null
           : selectedLecture;
 
       const initialSteps = applyRagStepUpdate(
-        applyRagStepUpdate(
-          createInitialRagSteps(),
-          'receiving_question',
-          'completed',
-          attachments.length > 0
-            ? `Captured question + ${attachments.length} file${attachments.length === 1 ? '' : 's'}`
-            : 'Captured user prompt'
-        ),
-        'preparing_request',
+        createInitialRagSteps(),
+        'receiving_question',
         'active',
-        `${effectiveLecture ? `${effectiveLecture.code} ${effectiveLecture.title}` : 'All modules'} · Google Gemini`
+        'Envoi vers la passerelle PORMA...'
       );
 
       const userMsg: ChatMessage = {
@@ -365,7 +498,7 @@ export default function App() {
         role: 'user',
         content: prompt,
         attachments: attachments.length > 0 ? attachments : undefined,
-        studyMode: mode,
+        provider: selectedProvider,
         createdAt: Date.now(),
       };
       const assistantMsg: ChatMessage = {
@@ -377,9 +510,9 @@ export default function App() {
       };
 
       const newChat: ChatThread = {
-        id: `chat-${Date.now()}`,
+        id: createChatUuid(),
         title: prompt,
-        courseId: COURSE_DATA.id,
+        courseId: course.id,
         lectureId: effectiveLecture?.id ?? null,
         messages: [userMsg, assistantMsg],
         updatedAt: Date.now(),
@@ -397,29 +530,22 @@ export default function App() {
         assistantMsg.id,
         effectiveLecture,
         actionType ?? 'chat',
-        mode
+        selectedProvider
       );
     },
-    [selectedLecture, studyMode, streamAssistantReply]
+    [course.id, course.lectures, selectedLecture, provider, streamAssistantReply]
   );
 
   const handleSendMessageInActiveChat = useCallback(
-    (content: string, attachments: ChatAttachment[] = [], mode: StudyMode = studyMode) => {
+    (content: string, attachments: ChatAttachment[] = [], selectedProvider: ProviderId = provider) => {
       if (!activeChat || isStreaming) return;
 
       const validHistory = activeChat.messages.filter((m) => !m.error);
       const initialSteps = applyRagStepUpdate(
-        applyRagStepUpdate(
-          createInitialRagSteps(),
-          'receiving_question',
-          'completed',
-          attachments.length > 0
-            ? `Captured question + ${attachments.length} file${attachments.length === 1 ? '' : 's'}`
-            : 'Captured user prompt'
-        ),
-        'preparing_request',
+        createInitialRagSteps(),
+        'receiving_question',
         'active',
-        `${activeChatLecture ? `${activeChatLecture.code} ${activeChatLecture.title}` : 'All modules'} · ${validHistory.length + 1} msgs`
+        'Envoi vers la passerelle PORMA...'
       );
 
       const userMsg: ChatMessage = {
@@ -427,7 +553,7 @@ export default function App() {
         role: 'user',
         content,
         attachments: attachments.length > 0 ? attachments : undefined,
-        studyMode: mode,
+        provider: selectedProvider,
         createdAt: Date.now(),
       };
       const assistantMsg: ChatMessage = {
@@ -458,10 +584,10 @@ export default function App() {
         assistantMsg.id,
         activeChatLecture,
         'chat',
-        mode
+        selectedProvider
       );
     },
-    [activeChat, activeChatLecture, isStreaming, studyMode, streamAssistantReply]
+    [activeChat, activeChatLecture, isStreaming, provider, streamAssistantReply]
   );
 
   const handleRetryLast = useCallback(() => {
@@ -475,15 +601,10 @@ export default function App() {
     if (historyWithoutLast.length === 0) return;
 
     const initialSteps = applyRagStepUpdate(
-      applyRagStepUpdate(
-        createInitialRagSteps(),
-        'receiving_question',
-        'completed',
-        'Captured user prompt'
-      ),
-      'preparing_request',
+      createInitialRagSteps(),
+      'receiving_question',
       'active',
-      `${activeChatLecture ? `${activeChatLecture.code} ${activeChatLecture.title}` : 'All modules'} · Retry`
+      'Nouvelle tentative vers la passerelle PORMA...'
     );
 
     setChats((prev) =>
@@ -514,9 +635,9 @@ export default function App() {
       lastMsg.id,
       activeChatLecture,
       'chat',
-      studyMode
+      provider
     );
-  }, [activeChat, activeChatLecture, isStreaming, studyMode, streamAssistantReply]);
+  }, [activeChat, activeChatLecture, isStreaming, provider, streamAssistantReply]);
 
   const handleStopStreaming = () => {
     abortControllerRef.current?.abort();
@@ -572,7 +693,7 @@ export default function App() {
       <div className="h-full w-full bg-dot-matrix text-[#F4F4F5] flex items-center justify-center">
         <div className="flex items-center gap-2.5 text-[13.5px] text-zinc-400">
           <span className="w-2 h-2 rounded-full bg-[#2589FF] animate-pulse" />
-          <span>Loading PORMA...</span>
+          <span>Chargement de PORMA...</span>
         </div>
       </div>
     );
@@ -585,7 +706,7 @@ export default function App() {
   return (
     <div className="h-full w-full overflow-hidden flex bg-dot-matrix text-[#F4F4F5]">
       <Sidebar
-        course={COURSE_DATA}
+        course={course}
         selectedLectureId={selectedLectureId}
         activeChatId={activeChatId}
         chats={chats}
@@ -621,9 +742,11 @@ export default function App() {
         {activeChat ? (
           <ChatView
             chat={activeChat}
-            course={COURSE_DATA}
+            course={course}
             lecture={activeChatLecture}
-            studyMode={studyMode}
+            studentName={student?.fullName ?? null}
+            provider={provider}
+            providersRefreshKey={providersRefreshKey}
             isStreaming={isStreaming}
             sidebarOpen={sidebarOpen}
             onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
@@ -631,21 +754,23 @@ export default function App() {
             onStopStreaming={handleStopStreaming}
             onRetryLast={handleRetryLast}
             onChangeLecture={handleChangeChatLecture}
-            onChangeStudyMode={setStudyMode}
+            onChangeProvider={setProvider}
             onNewChat={handleNewChat}
           />
         ) : (
           <HomeCanvas
-            lectures={COURSE_DATA.lectures}
+            lectures={course.lectures}
             selectedLecture={selectedLecture}
-            studyMode={studyMode}
+            loadingModuleKey={loadingModuleKey}
+            provider={provider}
+            providersRefreshKey={providersRefreshKey}
             sidebarOpen={sidebarOpen}
             onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
-            onSubmitPrompt={(prompt, actionType, attachments, mode) =>
-              handleStartChat(prompt, actionType, undefined, attachments, mode)
+            onSubmitPrompt={(prompt, actionType, attachments, selectedProvider) =>
+              handleStartChat(prompt, actionType, undefined, attachments, selectedProvider)
             }
             onChangeLecture={(lectureId) => setSelectedLectureId(lectureId)}
-            onChangeStudyMode={setStudyMode}
+            onChangeProvider={setProvider}
             onClearLecture={() => setSelectedLectureId(null)}
             onOpenCourseModal={() => setCourseModalOpen(true)}
           />
@@ -654,7 +779,7 @@ export default function App() {
 
       {courseModalOpen && (
         <CourseModal
-          course={COURSE_DATA}
+          course={course}
           selectedLectureId={selectedLectureId}
           onClose={() => setCourseModalOpen(false)}
           onSelectLecture={(lecture) => {

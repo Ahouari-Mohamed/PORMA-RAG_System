@@ -38,14 +38,14 @@ export const AuthScreen: React.FC = () => {
     const validation = validateAcademicEmail(email, academicDomains);
     if (!validation.valid) {
       setErrorState({
-        message: validation.reason || 'Please enter a valid university email address.',
+        message: validation.reason || 'Veuillez saisir une adresse e-mail universitaire valide.',
       });
       return;
     }
 
     if (!password) {
       setErrorState({
-        message: 'Please enter the password given to you by your university administrator.',
+        message: 'Veuillez saisir le mot de passe attribué par votre administrateur universitaire.',
       });
       return;
     }
@@ -55,7 +55,7 @@ export const AuthScreen: React.FC = () => {
       const res = await signIn(email, password);
       if (!res.ok) {
         setErrorState({
-          message: res.error || 'We could not sign you in. Please check your details and try again.',
+          message: res.error || 'Connexion impossible. Veuillez vérifier vos identifiants et réessayer.',
           code: res.code,
         });
       }
@@ -73,10 +73,10 @@ export const AuthScreen: React.FC = () => {
             <GraduationCap className="w-5 h-5 text-white" />
           </div>
           <h1 className="text-[24px] font-semibold tracking-tight text-white [text-wrap:balance]">
-            Sign in to PORMA
+            Connexion à PORMA
           </h1>
           <p className="mt-1.5 text-[13.5px] text-zinc-400 max-w-[350px] leading-relaxed">
-            Sign in with the university email and password assigned by your administrator. Restricted to 3rd-year Bachelor students.
+            Connectez-vous avec l&apos;e-mail universitaire et le mot de passe attribués par votre administrateur. Réservé aux étudiants en 3e année de Bachelor.
           </p>
         </div>
 
@@ -88,8 +88,8 @@ export const AuthScreen: React.FC = () => {
                 <span>{configError}</span>
               ) : (
                 <>
-                  Supabase project credentials (<code className="text-amber-100">SUPABASE_URL</code> and{' '}
-                  <code className="text-amber-100">SUPABASE_ANON_KEY</code>) are not configured in environment secrets yet.
+                  Les identifiants du projet Supabase (<code className="text-amber-100">SUPABASE_URL</code> et{' '}
+                  <code className="text-amber-100">SUPABASE_ANON_KEY</code>) ne sont pas encore configurés dans les variables d&apos;environnement.
                 </>
               )}
             </div>
@@ -101,7 +101,7 @@ export const AuthScreen: React.FC = () => {
                 htmlFor="auth-email"
                 className="block text-[12px] font-medium text-zinc-300 mb-1.5"
               >
-                University email
+                E-mail universitaire
               </label>
               <div className="relative flex items-center">
                 <Mail className="w-4 h-4 text-zinc-500 absolute left-3 pointer-events-none" />
@@ -114,7 +114,7 @@ export const AuthScreen: React.FC = () => {
                     setEmail(e.target.value);
                     if (errorState) setErrorState(null);
                   }}
-                  placeholder="name@etu.univ.ac.ma"
+                  placeholder="nom@etu.univ.ac.ma"
                   autoComplete="email"
                   className="w-full rounded-xl bg-[#0E0F13] border border-white/[0.1] focus:border-[#2589FF] pl-9 pr-9 py-2.5 text-[13.5px] text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
                 />
@@ -123,12 +123,12 @@ export const AuthScreen: React.FC = () => {
                     {emailCheck.valid ? (
                       <CheckCircle2
                         className="w-4 h-4 text-emerald-400"
-                        aria-label="Valid academic email"
+                        aria-label="E-mail académique valide"
                       />
                     ) : (
                       <AlertCircle
                         className="w-4 h-4 text-amber-400"
-                        aria-label="Non-academic email"
+                        aria-label="E-mail non académique"
                       />
                     )}
                   </span>
@@ -141,7 +141,7 @@ export const AuthScreen: React.FC = () => {
                 htmlFor="auth-password"
                 className="block text-[12px] font-medium text-zinc-300 mb-1.5"
               >
-                Password
+                Mot de passe
               </label>
               <div className="relative flex items-center">
                 <Lock className="w-4 h-4 text-zinc-500 absolute left-3 pointer-events-none" />
@@ -154,14 +154,14 @@ export const AuthScreen: React.FC = () => {
                     setPassword(e.target.value);
                     if (errorState) setErrorState(null);
                   }}
-                  placeholder="Enter administrator-assigned password"
+                  placeholder="Saisissez le mot de passe attribué"
                   autoComplete="current-password"
                   className="w-full rounded-xl bg-[#0E0F13] border border-white/[0.1] focus:border-[#2589FF] pl-9 pr-10 py-2.5 text-[13.5px] text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                   className="absolute right-2.5 p-1 text-zinc-500 hover:text-zinc-200 transition-colors"
                 >
                   {showPassword ? (
@@ -194,10 +194,10 @@ export const AuthScreen: React.FC = () => {
                 <div className="space-y-1">
                   <p className="font-medium text-white text-[12.5px]">
                     {errorState.code === 'INELIGIBLE_COHORT'
-                      ? 'Third-Year Bachelor Access Only'
+                      ? 'Accès réservé à la 3e année de Bachelor'
                       : errorState.code === 'INACTIVE_ACCOUNT'
-                      ? 'Account Not Active'
-                      : 'Could not sign you in'}
+                      ? 'Compte inactif'
+                      : 'Connexion impossible'}
                   </p>
                   <p className="text-[12px] opacity-90">{errorState.message}</p>
                 </div>
@@ -212,11 +212,11 @@ export const AuthScreen: React.FC = () => {
               {submitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Verifying student account...</span>
+                  <span>Vérification du compte étudiant...</span>
                 </>
               ) : (
                 <>
-                  <span>Sign in</span>
+                  <span>Se connecter</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -225,7 +225,7 @@ export const AuthScreen: React.FC = () => {
 
           <div className="mt-4 pt-4 border-t border-white/[0.08] text-center space-y-2">
             <p className="text-[11.5px] text-zinc-500">
-              Accounts and passwords are issued by the university administrator.
+              Les comptes et mots de passe sont fournis par l&apos;administration universitaire.
             </p>
             {!configured && (
               <button
@@ -233,7 +233,7 @@ export const AuthScreen: React.FC = () => {
                 onClick={enterGuestPreview}
                 className="text-[12.5px] text-zinc-400 hover:text-white transition-colors"
               >
-                Continue to workspace preview
+                Continuer vers l&apos;aperçu de l&apos;espace de travail
               </button>
             )}
           </div>

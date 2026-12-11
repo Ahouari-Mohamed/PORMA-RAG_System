@@ -132,7 +132,7 @@ const QcmWorkspace: React.FC<{
       .map((m) => `Q${m.index}: "${m.question}"`)
       .join('; ');
     onAskFollowUp(
-      `In the "${artifact.title}" QCM, I missed ${summaryList}. Explain why the correct answers work and how to avoid these traps.`
+      `Dans le QCM « ${artifact.title} », j'ai manqué ${summaryList}. Explique-moi en français pourquoi les bonnes réponses sont exactes et comment éviter ces pièges.`
     );
   };
 
@@ -144,10 +144,10 @@ const QcmWorkspace: React.FC<{
       <div className="px-5 py-3.5 border-b border-white/[0.07] shrink-0">
         <div className="flex items-center justify-between gap-3 text-[12.5px]">
           <span className="text-zinc-300 font-medium tabular-nums">
-            Question {safeIdx + 1} of {total}
+            Question {safeIdx + 1} sur {total}
           </span>
           <span className="text-zinc-400 tabular-nums">
-            Score: {correctCount} / {checkedCount} checked
+            Score : {correctCount} / {checkedCount} vérifié{checkedCount > 1 ? 's' : ''}
           </span>
         </div>
 
@@ -161,7 +161,7 @@ const QcmWorkspace: React.FC<{
                 key={q.id}
                 type="button"
                 onClick={() => setCurrentIdx(idx)}
-                aria-label={`Go to question ${idx + 1}`}
+                aria-label={`Aller à la question ${idx + 1}`}
                 className={`h-7 min-w-[28px] px-2 rounded-md text-[12px] font-medium tabular-nums border transition-colors ${
                   active
                     ? 'border-[#2589FF] bg-[#2589FF]/20 text-white'
@@ -183,7 +183,7 @@ const QcmWorkspace: React.FC<{
       <div className="flex-1 min-h-0 overflow-y-auto quri-scrollbar px-5 py-5 space-y-5">
         <div>
           <p className="text-[12px] text-zinc-400 mb-1.5">
-            {isMultiSelect ? 'Select all correct answers' : 'Select one answer'}
+            {isMultiSelect ? 'Sélectionnez toutes les bonnes réponses' : 'Sélectionnez une réponse'}
           </p>
           <h3 className="text-[15.5px] font-semibold text-white leading-relaxed">
             {question.question}
@@ -204,12 +204,12 @@ const QcmWorkspace: React.FC<{
             if (!isChecked) {
               if (isPicked) {
                 cardStyle = 'border-[#2589FF] bg-[#162235] text-white';
-                badgeText = 'Selected';
+                badgeText = 'Sélectionnée';
               }
             } else {
               if (isRightOption) {
                 cardStyle = 'border-emerald-500/55 bg-emerald-950/30 text-emerald-100';
-                badgeText = isPicked ? 'Correct' : 'Correct answer';
+                badgeText = isPicked ? 'Exact' : 'Bonne réponse';
                 badgeIcon = <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />;
               } else if (isPicked) {
                 cardStyle = 'border-red-500/55 bg-red-950/30 text-red-100';
@@ -273,12 +273,12 @@ const QcmWorkspace: React.FC<{
               {currentResult ? (
                 <>
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span className="text-emerald-300">Correct</span>
+                  <span className="text-emerald-300">Exact</span>
                 </>
               ) : (
                 <>
                   <XCircle className="w-4 h-4 text-red-400" />
-                  <span className="text-red-300">Review explanation</span>
+                  <span className="text-red-300">Explication à revoir</span>
                 </>
               )}
             </div>
@@ -293,9 +293,9 @@ const QcmWorkspace: React.FC<{
           <div className="rounded-xl bg-[#131620] border border-white/[0.11] p-4 space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <div className="text-[14px] font-semibold text-white">QCM Completed</div>
+                <div className="text-[14px] font-semibold text-white">QCM terminé</div>
                 <div className="text-[12.5px] text-zinc-400 mt-0.5 tabular-nums">
-                  Final score: {correctCount} / {total} ({scorePercent}%)
+                  Score final : {correctCount} / {total} ({scorePercent}%)
                 </div>
               </div>
               <button
@@ -304,7 +304,7 @@ const QcmWorkspace: React.FC<{
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] text-[12.5px] font-medium text-white transition-colors whitespace-nowrap shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Retake</span>
+                <span>Recommencer</span>
               </button>
             </div>
 
@@ -315,7 +315,7 @@ const QcmWorkspace: React.FC<{
                 className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-[#2589FF] hover:bg-[#1D78E8] text-[13px] font-medium text-white transition-colors"
               >
                 <MessageSquarePlus className="w-4 h-4" />
-                <span>Ask PORMA to explain missed questions ({missedQuestions.length})</span>
+                <span>Demander à PORMA d&apos;expliquer les erreurs ({missedQuestions.length})</span>
               </button>
             )}
           </div>
@@ -331,7 +331,7 @@ const QcmWorkspace: React.FC<{
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/[0.09] bg-white/[0.03] hover:bg-white/[0.08] disabled:opacity-40 disabled:pointer-events-none text-[12.5px] font-medium text-zinc-200 transition-colors whitespace-nowrap shrink-0"
         >
           <ChevronLeft className="w-4 h-4" />
-          <span>Previous</span>
+          <span>Précédent</span>
         </button>
 
         <div className="flex items-center gap-2">
@@ -342,7 +342,7 @@ const QcmWorkspace: React.FC<{
               onClick={handleCheckAnswer}
               className="px-4 py-2 rounded-lg bg-[#2589FF] hover:bg-[#1D78E8] disabled:bg-white/10 disabled:text-zinc-500 text-[12.5px] font-semibold text-white transition-colors whitespace-nowrap shrink-0"
             >
-              Check answer
+              Vérifier
             </button>
           ) : safeIdx < total - 1 ? (
             <button
@@ -350,7 +350,7 @@ const QcmWorkspace: React.FC<{
               onClick={() => setCurrentIdx((i) => Math.min(total - 1, i + 1))}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 text-[12.5px] font-semibold transition-colors whitespace-nowrap shrink-0"
             >
-              <span>Next question</span>
+              <span>Question suivante</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           ) : (
@@ -360,7 +360,7 @@ const QcmWorkspace: React.FC<{
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-[12.5px] font-semibold text-white transition-colors whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Retake QCM</span>
+              <span>Refaire le QCM</span>
             </button>
           )}
         </div>
@@ -421,7 +421,7 @@ const FlashcardsWorkspace: React.FC<{
     <div className="flex flex-col h-full min-h-0">
       <div className="px-5 py-3.5 border-b border-white/[0.07] flex items-center justify-between gap-3 shrink-0">
         <div className="text-[12.5px] text-zinc-300 tabular-nums">
-          Card {index + 1} of {cards.length} · Mastered {masteredCount}/{cards.length}
+          Carte {index + 1} sur {cards.length} · Maîtrisées {masteredCount}/{cards.length}
         </div>
         <button
           type="button"
@@ -429,7 +429,7 @@ const FlashcardsWorkspace: React.FC<{
           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-white/[0.09] bg-white/[0.03] hover:bg-white/[0.08] text-[12px] text-zinc-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
         >
           <Shuffle className="w-3.5 h-3.5" />
-          <span>Shuffle</span>
+          <span>Mélanger</span>
         </button>
       </div>
 
@@ -440,8 +440,8 @@ const FlashcardsWorkspace: React.FC<{
           className="w-full min-h-[250px] rounded-2xl bg-[#13151C] border border-white/[0.11] hover:border-white/[0.22] p-6 text-left flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2589FF]"
         >
           <div className="flex items-center justify-between gap-3 text-[12px] text-zinc-400">
-            <span>{flipped ? 'Answer' : 'Prompt'}</span>
-            <span>{masteredIds[card.id] ? 'Mastered' : 'Click card to flip'}</span>
+            <span>{flipped ? 'Réponse' : 'Question'}</span>
+            <span>{masteredIds[card.id] ? 'Maîtrisée' : 'Cliquer pour retourner'}</span>
           </div>
 
           <div className="my-6 text-[16px] leading-relaxed font-medium text-white">
@@ -451,7 +451,7 @@ const FlashcardsWorkspace: React.FC<{
           <div className="flex items-center justify-between gap-2 text-[12px] text-zinc-400">
             <span className="inline-flex items-center gap-1.5">
               <Eye className="w-3.5 h-3.5" />
-              <span>{flipped ? 'Show prompt' : 'Reveal answer'}</span>
+              <span>{flipped ? 'Voir la question' : 'Afficher la réponse'}</span>
             </span>
           </div>
         </button>
@@ -460,7 +460,7 @@ const FlashcardsWorkspace: React.FC<{
           <div className="mt-3">
             {showHint ? (
               <div className="rounded-xl bg-[#12141B] border border-white/[0.08] px-3.5 py-2.5 text-[12.5px] text-zinc-300">
-                Hint: {card.hint}
+                Indice : {card.hint}
               </div>
             ) : (
               <button
@@ -469,7 +469,7 @@ const FlashcardsWorkspace: React.FC<{
                 className="inline-flex items-center gap-1.5 text-[12.5px] text-zinc-400 hover:text-white transition-colors"
               >
                 <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
-                <span>Show hint</span>
+                <span>Afficher l&apos;indice</span>
               </button>
             )}
           </div>
@@ -483,7 +483,7 @@ const FlashcardsWorkspace: React.FC<{
           className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-white/[0.09] bg-white/[0.03] hover:bg-white/[0.08] text-[12.5px] text-zinc-200 transition-colors whitespace-nowrap shrink-0"
         >
           <ChevronLeft className="w-4 h-4" />
-          <span>Prev</span>
+          <span>Préc.</span>
         </button>
 
         <div className="flex items-center gap-2">
@@ -492,14 +492,14 @@ const FlashcardsWorkspace: React.FC<{
             onClick={() => markStatus(false)}
             className="px-3 py-2 rounded-lg border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] text-[12.5px] font-medium text-zinc-200 transition-colors whitespace-nowrap shrink-0"
           >
-            Review again
+            À revoir
           </button>
           <button
             type="button"
             onClick={() => markStatus(true)}
             className="px-3 py-2 rounded-lg bg-[#2589FF] hover:bg-[#1D78E8] text-[12.5px] font-medium text-white transition-colors whitespace-nowrap shrink-0"
           >
-            Got it
+            Acquis
           </button>
         </div>
 
@@ -508,7 +508,7 @@ const FlashcardsWorkspace: React.FC<{
           onClick={() => goCard(1)}
           className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-white/[0.09] bg-white/[0.03] hover:bg-white/[0.08] text-[12.5px] text-zinc-200 transition-colors whitespace-nowrap shrink-0"
         >
-          <span>Next</span>
+          <span>Suiv.</span>
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>
@@ -630,7 +630,7 @@ export const ArtifactPanel: React.FC<ArtifactPanelProps> = ({
 
   return (
     <aside
-      aria-label="Artifact workspace"
+      aria-label="Espace d'artefact"
       className="fixed inset-0 z-40 md:static md:w-[450px] lg:w-[500px] xl:w-[540px] flex flex-col bg-[#0C0D12]/98 md:bg-[#0C0D12]/90 backdrop-blur-md border-l border-white/[0.08] shrink-0 min-h-0"
     >
       {/* Artifact workspace header */}
@@ -693,19 +693,19 @@ export const ArtifactPanel: React.FC<ArtifactPanelProps> = ({
           <button
             type="button"
             onClick={handleCopy}
-            title="Copy artifact"
-            aria-label="Copy artifact"
+            title="Copier l'artefact"
+            aria-label="Copier l'artefact"
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-[12px] text-zinc-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
           >
             {copied ? (
               <>
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Copied</span>
+                <span>Copié</span>
               </>
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5" />
-                <span>Copy</span>
+                <span>Copier</span>
               </>
             )}
           </button>
@@ -713,8 +713,8 @@ export const ArtifactPanel: React.FC<ArtifactPanelProps> = ({
           <button
             type="button"
             onClick={handleDownload}
-            title="Download artifact"
-            aria-label="Download artifact"
+            title="Télécharger l'artefact"
+            aria-label="Télécharger l'artefact"
             className="p-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-colors"
           >
             <Download className="w-4 h-4" />
@@ -723,8 +723,8 @@ export const ArtifactPanel: React.FC<ArtifactPanelProps> = ({
           <button
             type="button"
             onClick={onClose}
-            title="Close artifact panel"
-            aria-label="Close artifact panel"
+            title="Fermer le panneau d'artefact"
+            aria-label="Fermer le panneau d'artefact"
             className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors"
           >
             <X className="w-4 h-4" />

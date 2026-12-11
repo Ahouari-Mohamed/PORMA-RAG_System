@@ -141,14 +141,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!emailCheck.valid) {
         return {
           ok: false,
-          error: emailCheck.reason || 'Please enter a valid university email address.',
+          error: emailCheck.reason || 'Veuillez saisir une adresse e-mail universitaire valide.',
         };
       }
 
       if (!password) {
         return {
           ok: false,
-          error: 'Please enter the password assigned by your university administrator.',
+          error: 'Veuillez saisir le mot de passe attribué par votre administrateur universitaire.',
         };
       }
 
@@ -172,7 +172,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (!res.ok || !payload.token || !payload.student) {
           return {
             ok: false,
-            error: payload.error || 'We could not sign you in right now. Please try again.',
+            error: payload.error || 'Connexion impossible pour le moment. Veuillez réessayer.',
             code: payload.code,
           };
         }
@@ -185,7 +185,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch {
         return {
           ok: false,
-          error: 'Unable to reach authentication server. Please try again.',
+          error: 'Impossible de joindre le serveur d\'authentification. Veuillez réessayer.',
         };
       }
     },
