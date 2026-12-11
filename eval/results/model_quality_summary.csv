@@ -1,0 +1,4 @@
+model,language_case_pass,citations_on_supported_answers,unsupported_fact_abstained,notes
+qwen2.5:3b,1/1,1/2,yes,"French answer omitted [1]; grounded English answer cited [1]"
+llama3.2:3b,1/1,1/2,yes,"French answer omitted [1]; grounded English answer cited [1]"
+gemma3:4b,1/1,2/2,yes,"Cited [1] in both supported-answer cases"

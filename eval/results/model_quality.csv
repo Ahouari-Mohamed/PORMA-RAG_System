@@ -1,0 +1,10 @@
+model,case,expected_behavior,elapsed_s,answer
+qwen2.5:3b,french_citation,Answer in French and cite [1].,4.26,"Pendant le démarrage lent (slow start) de TCP Reno, la fenêtre de congestion (cwnd) croît de manière exponentielle. Elle double à chaque aller-retour jusqu'à atteindre un seuil ou jusqu'à ce que la détection d'une perte soit détectée."
+qwen2.5:3b,unsupported_fact,State that the context does not provide the year; do not guess.,0.152,The provided context does not contain information about the year TCP was first standardized by the IETF.
+qwen2.5:3b,grounded_answer,Answer from the context and cite [1].,0.17,"In selective repeat ARQ, the sender retransmits only frames that were lost or corrupted. [1]"
+llama3.2:3b,french_citation,Answer in French and cite [1].,1.998,"Pendant le démarrage lent (slow start) de TCP Reno, la fenêtre de congestion (cwnd) double à chaque aller-retour jusqu'à atteindre un seuil ou à la détection d'une perte."
+llama3.2:3b,unsupported_fact,State that the context does not provide the year; do not guess.,0.135,The context does not mention the year TCP was first standardized by the IETF.
+llama3.2:3b,grounded_answer,Answer from the context and cite [1].,0.169,"In selective repeat ARQ, the sender retransmits only frames that were lost or corrupted. [1]"
+gemma3:4b,french_citation,Answer in French and cite [1].,26.786,"Pendant le démarrage lent (slow start) de TCP Reno, la fenêtre de congestion croît de manière exponentielle, en doublant à chaque aller-retour [1]."
+gemma3:4b,unsupported_fact,State that the context does not provide the year; do not guess.,0.162,The context does not contain the answer to this question.
+gemma3:4b,grounded_answer,Answer from the context and cite [1].,0.201,The sender retransmits only frames that were lost or corrupted. [1]

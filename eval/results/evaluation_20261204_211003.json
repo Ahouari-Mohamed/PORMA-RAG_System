@@ -1,0 +1,862 @@
+[
+    {
+        "question_id": 1,
+        "course": "Apprentissage_Auto",
+        "question": "Quelles sont les quatre capacités principales d'un système d'intelligence artificielle ?",
+        "provider": "ollama",
+        "provider_used": "ollama",
+        "model": "qwen2.5:3b",
+        "status": "success",
+        "error": null,
+        "answer": "Selon le contexte fourni, les quatre capacités principales d'un système d'intelligence artificielle sont la perception, la raison, l'apprentissage et la décision. Ces informations sont tirées de la page 7 du document AA_DOC01_Session_01.pdf, qui indique que l'Intelligence Artificielle est l'ensemble de méthodes visant à construire des systèmes capables de percevoir, raisonner, apprendre et décider. Ces capacités sont essentielles pour comprendre comment un système IA peut être conçu pour effectuer des tâches similaires à celles des humains.",
+        "retrieval_time_ms": 10408.26,
+        "generation_time_ms": 32240,
+        "total_time_ms": 42755.38,
+        "ttft_ms": 11511.93,
+        "fallback": false,
+        "number_of_sources": 3,
+        "sources": [
+            {
+                "id": 1,
+                "file": "AA_DOC01_Session_01.pdf",
+                "page": 7,
+                "course": "Apprentissage_Auto",
+                "chunk_index": 31,
+                "score": 0.5772206,
+                "rerank_score": 0.948600172996521,
+                "text": "L'Intelligence Artificielle est l'ensemble de méthodes visant à construire des systèmes capables de percevoir, raisonner, apprendre et décider ."
+            },
+            {
+                "id": 2,
+                "file": "AA_DOC01_Session_01.pdf",
+                "page": 6,
+                "course": "Apprentissage_Auto",
+                "chunk_index": 27,
+                "score": 0.5493307,
+                "rerank_score": 0.33963191509246826,
+                "text": "L'IA = Données + Puissance + Algorithmes"
+            },
+            {
+                "id": 3,
+                "file": "AA_DOC01_Session_01.pdf",
+                "page": 8,
+                "course": "Apprentissage_Auto",
+                "chunk_index": 41,
+                "score": 0.5624562,
+                "rerank_score": 0.06886078417301178,
+                "text": "· Un type d'intelligence artificielle capable d'effectuer toutes les activités que les humains peuvent faire"
+            }
+        ],
+        "expected_file": "AA_DOC01_Session_01.pdf",
+        "expected_file_found": true,
+        "expected_page": 7,
+        "expected_page_found": true,
+        "matched_keywords": [
+            "percevoir",
+            "raisonner",
+            "apprendre",
+            "décider"
+        ],
+        "missing_keywords": [],
+        "keyword_coverage": 100.0
+    },
+    {
+        "question_id": 1,
+        "course": "Apprentissage_Auto",
+        "question": "Quelles sont les quatre capacités principales d'un système d'intelligence artificielle ?",
+        "provider": "groq",
+        "provider_used": "groq",
+        "model": "openai/gpt-oss-20b",
+        "status": "success",
+        "error": null,
+        "answer": "Les quatre capacités principales d’un système d’intelligence artificielle sont :\n\n1. **Percevoir**  \n2. **Raisonner**  \n3. **Apprendre**  \n4. **Décider**  \n\nCes éléments constituent l’ensemble des méthodes visant à construire des systèmes capables de percevoir, raisonner, apprendre et décider. [Source 1]",
+        "retrieval_time_ms": 12714.78,
+        "generation_time_ms": 623,
+        "total_time_ms": 13362.78,
+        "ttft_ms": 13192.95,
+        "fallback": false,
+        "number_of_sources": 3,
+        "sources": [
+            {
+                "id": 1,
+                "file": "AA_DOC01_Session_01.pdf",
+                "page": 7,
+                "course": "Apprentissage_Auto",
+                "chunk_index": 31,
+                "score": 0.5772206,
+                "rerank_score": 0.948600172996521,
+                "text": "L'Intelligence Artificielle est l'ensemble de méthodes visant à construire des systèmes capables de percevoir, raisonner, apprendre et décider ."
+            },
+            {
+                "id": 2,
+                "file": "AA_DOC01_Session_01.pdf",
+                "page": 6,
+                "course": "Apprentissage_Auto",
+                "chunk_index": 27,
+                "score": 0.5493307,
+                "rerank_score": 0.33963191509246826,
+                "text": "L'IA = Données + Puissance + Algorithmes"
+            },
+            {
+                "id": 3,
+                "file": "AA_DOC01_Session_01.pdf",
+                "page": 8,
+                "course": "Apprentissage_Auto",
+                "chunk_index": 41,
+                "score": 0.5624562,
+                "rerank_score": 0.06886078417301178,
+                "text": "· Un type d'intelligence artificielle capable d'effectuer toutes les activités que les humains peuvent faire"
+            }
+        ],
+        "expected_file": "AA_DOC01_Session_01.pdf",
+        "expected_file_found": true,
+        "expected_page": 7,
+        "expected_page_found": true,
+        "matched_keywords": [
+            "percevoir",
+            "raisonner",
+            "apprendre",
+            "décider"
+        ],
+        "missing_keywords": [],
+        "keyword_coverage": 100.0
+    },
+    {
+        "question_id": 1,
+        "course": "Apprentissage_Auto",
+        "question": "Quelles sont les quatre capacités principales d'un système d'intelligence artificielle ?",
+        "provider": "gemini",
+        "provider_used": "gemini",
+        "model": "gemini-3.5-flash",
+        "status": "success",
+        "error": null,
+        "answer": "D'après les documents fournis, les quatre capacités principales qu'un système d'intelligence artificielle vise à développer sont :\n\n1. **Percevoir**\n2. **Raisonner**\n3. **Apprendre**\n4. **Décider**\n\n[Source 1]",
+        "retrieval_time_ms": 13074.72,
+        "generation_time_ms": 5734,
+        "total_time_ms": 18849.4,
+        "ttft_ms": 18677.03,
+        "fallback": false,
+        "number_of_sources": 3,
+        "sources": [
+            {
+                "id": 1,
+                "file": "AA_DOC01_Session_01.pdf",
+                "page": 7,
+                "course": "Apprentissage_Auto",
+                "chunk_index": 31,
+                "score": 0.5772206,
+                "rerank_score": 0.948600172996521,
+                "text": "L'Intelligence Artificielle est l'ensemble de méthodes visant à construire des systèmes capables de percevoir, raisonner, apprendre et décider ."
+            },
+            {
+                "id": 2,
+                "file": "AA_DOC01_Session_01.pdf",
+                "page": 6,
+                "course": "Apprentissage_Auto",
+                "chunk_index": 27,
+                "score": 0.5493307,
+                "rerank_score": 0.33963191509246826,
+                "text": "L'IA = Données + Puissance + Algorithmes"
+            },
+            {
+                "id": 3,
+                "file": "AA_DOC01_Session_01.pdf",
+                "page": 8,
+                "course": "Apprentissage_Auto",
+                "chunk_index": 41,
+                "score": 0.5624562,
+                "rerank_score": 0.06886078417301178,
+                "text": "· Un type d'intelligence artificielle capable d'effectuer toutes les activités que les humains peuvent faire"
+            }
+        ],
+        "expected_file": "AA_DOC01_Session_01.pdf",
+        "expected_file_found": true,
+        "expected_page": 7,
+        "expected_page_found": true,
+        "matched_keywords": [
+            "percevoir",
+            "raisonner",
+            "apprendre",
+            "décider"
+        ],
+        "missing_keywords": [],
+        "keyword_coverage": 100.0
+    },
+    {
+        "question_id": 1,
+        "course": "Apprentissage_Auto",
+        "question": "Quelles sont les quatre capacités principales d'un système d'intelligence artificielle ?",
+        "provider": "openrouter",
+        "provider_used": "openrouter",
+        "model": "openrouter/free",
+        "status": "success",
+        "error": null,
+        "answer": "Les quatre capacités principales d’un système d’intelligence artificielle sont : **percevoir, raisonner, apprendre et décider** [Source 1].",
+        "retrieval_time_ms": 13203.76,
+        "generation_time_ms": 3805,
+        "total_time_ms": 17043.66,
+        "ttft_ms": 15970.34,
+        "fallback": false,
+        "number_of_sources": 3,
+        "sources": [
+            {
+                "id": 1,
+                "file": "AA_DOC01_Session_01.pdf",
+                "page": 7,
+                "course": "Apprentissage_Auto",
+                "chunk_index": 31,
+                "score": 0.5772206,
+                "rerank_score": 0.948600172996521,
+                "text": "L'Intelligence Artificielle est l'ensemble de méthodes visant à construire des systèmes capables de percevoir, raisonner, apprendre et décider ."
+            },
+            {
+                "id": 2,
+                "file": "AA_DOC01_Session_01.pdf",
+                "page": 6,
+                "course": "Apprentissage_Auto",
+                "chunk_index": 27,
+                "score": 0.5493307,
+                "rerank_score": 0.33963191509246826,
+                "text": "L'IA = Données + Puissance + Algorithmes"
+            },
+            {
+                "id": 3,
+                "file": "AA_DOC01_Session_01.pdf",
+                "page": 8,
+                "course": "Apprentissage_Auto",
+                "chunk_index": 41,
+                "score": 0.5624562,
+                "rerank_score": 0.06886078417301178,
+                "text": "· Un type d'intelligence artificielle capable d'effectuer toutes les activités que les humains peuvent faire"
+            }
+        ],
+        "expected_file": "AA_DOC01_Session_01.pdf",
+        "expected_file_found": true,
+        "expected_page": 7,
+        "expected_page_found": true,
+        "matched_keywords": [
+            "percevoir",
+            "raisonner",
+            "apprendre",
+            "décider"
+        ],
+        "missing_keywords": [],
+        "keyword_coverage": 100.0
+    },
+    {
+        "question_id": 2,
+        "course": "Culture_Entrepreneurial",
+        "question": "Comment définit-on l'entrepreneuriat et quels sont ses trois principaux types présentés dans le cours ?",
+        "provider": "ollama",
+        "provider_used": "ollama",
+        "model": null,
+        "status": "error",
+        "error": "Server error '504 Gateway Timeout' for url 'http://localhost:8000/chat'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/504",
+        "answer": "",
+        "retrieval_time_ms": null,
+        "generation_time_ms": null,
+        "total_time_ms": 30127.43,
+        "ttft_ms": null,
+        "fallback": null,
+        "number_of_sources": 0,
+        "sources": [],
+        "expected_file": "CE_CH01_Introduction.pdf",
+        "expected_file_found": false,
+        "expected_page": 3,
+        "expected_page_found": false,
+        "matched_keywords": [],
+        "missing_keywords": [
+            "opportunité",
+            "ressources",
+            "risques",
+            "économique",
+            "social",
+            "intrapreneuriat"
+        ],
+        "keyword_coverage": 0.0
+    },
+    {
+        "question_id": 2,
+        "course": "Culture_Entrepreneurial",
+        "question": "Comment définit-on l'entrepreneuriat et quels sont ses trois principaux types présentés dans le cours ?",
+        "provider": "groq",
+        "provider_used": "groq",
+        "model": null,
+        "status": "error",
+        "error": "Server error '504 Gateway Timeout' for url 'http://localhost:8000/chat'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/504",
+        "answer": "",
+        "retrieval_time_ms": null,
+        "generation_time_ms": null,
+        "total_time_ms": 30128.06,
+        "ttft_ms": null,
+        "fallback": null,
+        "number_of_sources": 0,
+        "sources": [],
+        "expected_file": "CE_CH01_Introduction.pdf",
+        "expected_file_found": false,
+        "expected_page": 3,
+        "expected_page_found": false,
+        "matched_keywords": [],
+        "missing_keywords": [
+            "opportunité",
+            "ressources",
+            "risques",
+            "économique",
+            "social",
+            "intrapreneuriat"
+        ],
+        "keyword_coverage": 0.0
+    },
+    {
+        "question_id": 2,
+        "course": "Culture_Entrepreneurial",
+        "question": "Comment définit-on l'entrepreneuriat et quels sont ses trois principaux types présentés dans le cours ?",
+        "provider": "gemini",
+        "provider_used": "gemini",
+        "model": null,
+        "status": "error",
+        "error": "Server error '504 Gateway Timeout' for url 'http://localhost:8000/chat'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/504",
+        "answer": "",
+        "retrieval_time_ms": null,
+        "generation_time_ms": null,
+        "total_time_ms": 30073.66,
+        "ttft_ms": null,
+        "fallback": null,
+        "number_of_sources": 0,
+        "sources": [],
+        "expected_file": "CE_CH01_Introduction.pdf",
+        "expected_file_found": false,
+        "expected_page": 3,
+        "expected_page_found": false,
+        "matched_keywords": [],
+        "missing_keywords": [
+            "opportunité",
+            "ressources",
+            "risques",
+            "économique",
+            "social",
+            "intrapreneuriat"
+        ],
+        "keyword_coverage": 0.0
+    },
+    {
+        "question_id": 2,
+        "course": "Culture_Entrepreneurial",
+        "question": "Comment définit-on l'entrepreneuriat et quels sont ses trois principaux types présentés dans le cours ?",
+        "provider": "openrouter",
+        "provider_used": "openrouter",
+        "model": null,
+        "status": "error",
+        "error": "Server error '504 Gateway Timeout' for url 'http://localhost:8000/chat'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/504",
+        "answer": "",
+        "retrieval_time_ms": null,
+        "generation_time_ms": null,
+        "total_time_ms": 30083.57,
+        "ttft_ms": null,
+        "fallback": null,
+        "number_of_sources": 0,
+        "sources": [],
+        "expected_file": "CE_CH01_Introduction.pdf",
+        "expected_file_found": false,
+        "expected_page": 3,
+        "expected_page_found": false,
+        "matched_keywords": [],
+        "missing_keywords": [
+            "opportunité",
+            "ressources",
+            "risques",
+            "économique",
+            "social",
+            "intrapreneuriat"
+        ],
+        "keyword_coverage": 0.0
+    },
+    {
+        "question_id": 3,
+        "course": "Kotlin",
+        "question": "À quoi sert l'annotation @Override dans Kotlin ?",
+        "provider": "ollama",
+        "provider_used": "ollama",
+        "model": "qwen2.5:3b",
+        "status": "success",
+        "error": null,
+        "answer": "L'annotation @Override dans Kotlin est utilisée pour indiquer qu'une méthode dans une classe dérive de la méthode dans la classe parente. C'est similaire à l'utilisation de @Override dans d'autres langages de programmation comme Java. Elle aide le compilateur à vérifier que la méthode dérivée est bien conforme à la méthode de la classe parente. [Source 1]",
+        "retrieval_time_ms": 6023.55,
+        "generation_time_ms": 16691,
+        "total_time_ms": 22813.54,
+        "ttft_ms": 6576.18,
+        "fallback": false,
+        "number_of_sources": 3,
+        "sources": [
+            {
+                "id": 1,
+                "file": "KOT_DOC02_Kotlin_Course.pdf",
+                "page": 127,
+                "course": "Kotlin",
+                "chunk_index": 1127,
+                "score": 0.7193373,
+                "rerank_score": 0.9845848679542542,
+                "text": "· L'annotation @Override est utilis'e pour indiquer qu'une e m' ethode dans une classe d'rive de la classe parente. e"
+            },
+            {
+                "id": 2,
+                "file": "KOT_DOC02_Kotlin_Course.pdf",
+                "page": 57,
+                "course": "Kotlin",
+                "chunk_index": 573,
+                "score": 0.6360149,
+                "rerank_score": 0.8177633285522461,
+                "text": "Le mot-cl' e override en Kotlin est utilis' pour indiquer qu'une e fonction dans une classe d'rive d'une fonction d'/uniFB01nie dans une e e classe parente (ou dans une interface, dans le cas des m'thodes e d'interface)."
+            },
+            {
+                "id": 3,
+                "file": "KOT_DOC02_Kotlin_Course.pdf",
+                "page": 124,
+                "course": "Kotlin",
+                "chunk_index": 1102,
+                "score": 0.6164422,
+                "rerank_score": 0.29467523097991943,
+                "text": "· Les annotations en Kotlin permettent de fournir des m' etadonn'es suppl'mentaires au code source. e e"
+            }
+        ],
+        "expected_file": "KOT_DOC02_Kotlin_Course.pdf",
+        "expected_file_found": true,
+        "expected_page": 127,
+        "expected_page_found": true,
+        "matched_keywords": [
+            "annotation",
+            "méthode",
+            "classe parente",
+            "override"
+        ],
+        "missing_keywords": [],
+        "keyword_coverage": 100.0
+    },
+    {
+        "question_id": 3,
+        "course": "Kotlin",
+        "question": "À quoi sert l'annotation @Override dans Kotlin ?",
+        "provider": "groq",
+        "provider_used": "groq",
+        "model": "openai/gpt-oss-20b",
+        "status": "success",
+        "error": null,
+        "answer": "L’annotation `@Override` sert à indiquer qu’une méthode (ou fonction) d’une classe dérivée remplace une méthode de la classe parente ou d’une interface.  \n\n- Source 1 : « L'annotation @Override est utilisée pour indiquer qu'une méthode dans une classe dérivée de la classe parente. »  \n- Source 2 : « Le mot‑clé override en Kotlin est utilisé pour indiquer qu'une fonction dans une classe dérivée d'une fonction d'une classe parente (ou dans une interface, dans le cas des méthodes d'interface). »  \n\nAinsi, `@Override` permet de signaler explicitement qu’une méthode est censée surcharger une méthode existante dans la hiérarchie.",
+        "retrieval_time_ms": 6462.13,
+        "generation_time_ms": 930,
+        "total_time_ms": 7413.26,
+        "ttft_ms": 7087.1,
+        "fallback": false,
+        "number_of_sources": 3,
+        "sources": [
+            {
+                "id": 1,
+                "file": "KOT_DOC02_Kotlin_Course.pdf",
+                "page": 127,
+                "course": "Kotlin",
+                "chunk_index": 1127,
+                "score": 0.7193373,
+                "rerank_score": 0.9845848679542542,
+                "text": "· L'annotation @Override est utilis'e pour indiquer qu'une e m' ethode dans une classe d'rive de la classe parente. e"
+            },
+            {
+                "id": 2,
+                "file": "KOT_DOC02_Kotlin_Course.pdf",
+                "page": 57,
+                "course": "Kotlin",
+                "chunk_index": 573,
+                "score": 0.6360149,
+                "rerank_score": 0.8177633285522461,
+                "text": "Le mot-cl' e override en Kotlin est utilis' pour indiquer qu'une e fonction dans une classe d'rive d'une fonction d'/uniFB01nie dans une e e classe parente (ou dans une interface, dans le cas des m'thodes e d'interface)."
+            },
+            {
+                "id": 3,
+                "file": "KOT_DOC02_Kotlin_Course.pdf",
+                "page": 124,
+                "course": "Kotlin",
+                "chunk_index": 1102,
+                "score": 0.6164422,
+                "rerank_score": 0.29467523097991943,
+                "text": "· Les annotations en Kotlin permettent de fournir des m' etadonn'es suppl'mentaires au code source. e e"
+            }
+        ],
+        "expected_file": "KOT_DOC02_Kotlin_Course.pdf",
+        "expected_file_found": true,
+        "expected_page": 127,
+        "expected_page_found": true,
+        "matched_keywords": [
+            "annotation",
+            "méthode",
+            "classe parente",
+            "override"
+        ],
+        "missing_keywords": [],
+        "keyword_coverage": 100.0
+    },
+    {
+        "question_id": 3,
+        "course": "Kotlin",
+        "question": "À quoi sert l'annotation @Override dans Kotlin ?",
+        "provider": "gemini",
+        "provider_used": "gemini",
+        "model": "gemini-3.5-flash",
+        "status": "success",
+        "error": null,
+        "answer": "Selon le matériel du cours, l'annotation `@Override` en Kotlin est utilisée pour indiquer qu'une méthode dans une classe dérive de la classe parente [Source 1].",
+        "retrieval_time_ms": 5807.24,
+        "generation_time_ms": 5300,
+        "total_time_ms": 11130.14,
+        "ttft_ms": 11049.85,
+        "fallback": false,
+        "number_of_sources": 3,
+        "sources": [
+            {
+                "id": 1,
+                "file": "KOT_DOC02_Kotlin_Course.pdf",
+                "page": 127,
+                "course": "Kotlin",
+                "chunk_index": 1127,
+                "score": 0.7193373,
+                "rerank_score": 0.9845848679542542,
+                "text": "· L'annotation @Override est utilis'e pour indiquer qu'une e m' ethode dans une classe d'rive de la classe parente. e"
+            },
+            {
+                "id": 2,
+                "file": "KOT_DOC02_Kotlin_Course.pdf",
+                "page": 57,
+                "course": "Kotlin",
+                "chunk_index": 573,
+                "score": 0.6360149,
+                "rerank_score": 0.8177633285522461,
+                "text": "Le mot-cl' e override en Kotlin est utilis' pour indiquer qu'une e fonction dans une classe d'rive d'une fonction d'/uniFB01nie dans une e e classe parente (ou dans une interface, dans le cas des m'thodes e d'interface)."
+            },
+            {
+                "id": 3,
+                "file": "KOT_DOC02_Kotlin_Course.pdf",
+                "page": 124,
+                "course": "Kotlin",
+                "chunk_index": 1102,
+                "score": 0.6164422,
+                "rerank_score": 0.29467523097991943,
+                "text": "· Les annotations en Kotlin permettent de fournir des m' etadonn'es suppl'mentaires au code source. e e"
+            }
+        ],
+        "expected_file": "KOT_DOC02_Kotlin_Course.pdf",
+        "expected_file_found": true,
+        "expected_page": 127,
+        "expected_page_found": true,
+        "matched_keywords": [
+            "annotation",
+            "méthode",
+            "classe parente",
+            "override"
+        ],
+        "missing_keywords": [],
+        "keyword_coverage": 100.0
+    },
+    {
+        "question_id": 3,
+        "course": "Kotlin",
+        "question": "À quoi sert l'annotation @Override dans Kotlin ?",
+        "provider": "openrouter",
+        "provider_used": "openrouter",
+        "model": "openrouter/free",
+        "status": "success",
+        "error": null,
+        "answer": "L’annotation `@Override` sert à indiquer qu’une fonction définie dans une classe dérivée **override** (c’est‑à‑dire remplacer ou redéfinir) une fonction déclarée dans une classe parente ou dans une interface [Source 1][Source 2].",
+        "retrieval_time_ms": 6572.59,
+        "generation_time_ms": 2183,
+        "total_time_ms": 8791.78,
+        "ttft_ms": 8131.74,
+        "fallback": false,
+        "number_of_sources": 3,
+        "sources": [
+            {
+                "id": 1,
+                "file": "KOT_DOC02_Kotlin_Course.pdf",
+                "page": 127,
+                "course": "Kotlin",
+                "chunk_index": 1127,
+                "score": 0.7193373,
+                "rerank_score": 0.9845848679542542,
+                "text": "· L'annotation @Override est utilis'e pour indiquer qu'une e m' ethode dans une classe d'rive de la classe parente. e"
+            },
+            {
+                "id": 2,
+                "file": "KOT_DOC02_Kotlin_Course.pdf",
+                "page": 57,
+                "course": "Kotlin",
+                "chunk_index": 573,
+                "score": 0.6360149,
+                "rerank_score": 0.8177633285522461,
+                "text": "Le mot-cl' e override en Kotlin est utilis' pour indiquer qu'une e fonction dans une classe d'rive d'une fonction d'/uniFB01nie dans une e e classe parente (ou dans une interface, dans le cas des m'thodes e d'interface)."
+            },
+            {
+                "id": 3,
+                "file": "KOT_DOC02_Kotlin_Course.pdf",
+                "page": 124,
+                "course": "Kotlin",
+                "chunk_index": 1102,
+                "score": 0.6164422,
+                "rerank_score": 0.29467523097991943,
+                "text": "· Les annotations en Kotlin permettent de fournir des m' etadonn'es suppl'mentaires au code source. e e"
+            }
+        ],
+        "expected_file": "KOT_DOC02_Kotlin_Course.pdf",
+        "expected_file_found": true,
+        "expected_page": 127,
+        "expected_page_found": true,
+        "matched_keywords": [
+            "annotation",
+            "classe parente",
+            "override"
+        ],
+        "missing_keywords": [
+            "méthode"
+        ],
+        "keyword_coverage": 75.0
+    },
+    {
+        "question_id": 4,
+        "course": "Machine_Learning",
+        "question": "Quel est le principe fondamental de l'algorithme K-Nearest Neighbors (KNN) ?",
+        "provider": "ollama",
+        "provider_used": "ollama",
+        "model": "qwen2.5:3b",
+        "status": "success",
+        "error": null,
+        "answer": "Le principe fondamental de l'algorithme K-Nearest Neighbors (KNN) est de classer un nouvel exemple en fonction des exemples d'entraînement les plus proches de celui-ci, basé sur une certaine mesure de distance. Dans la documentation que j'ai consultée, il est mentionné que l'algorithme utilise généralement la distance euclidienne pour déterminer les voisins les plus proches. Cette distance est la distance que l'on mesurerait si l'on pouvait utiliser une règle pour relier deux points. \n\nKNN est un type d'algorithme de Machine Learning supervisé qui peut être utilisé à la fois pour les problèmes de prédiction de classification et de régression. Cependant, il est principalement utilisé pour les problèmes de prédiction de classification dans l'industrie. \n\n[Source 2]",
+        "retrieval_time_ms": 6051.89,
+        "generation_time_ms": 47424,
+        "total_time_ms": 53540.88,
+        "ttft_ms": 6416.15,
+        "fallback": false,
+        "number_of_sources": 3,
+        "sources": [
+            {
+                "id": 1,
+                "file": "ML_CH04_Logistic_Regression.pdf",
+                "page": 7,
+                "course": "Machine_Learning",
+                "chunk_index": 61,
+                "score": 0.5844177,
+                "rerank_score": 0.583232045173645,
+                "text": "k plus proches voisins ( k -Nearest Neighbours (KNN))"
+            },
+            {
+                "id": 2,
+                "file": "ML_CH05_K_Nearest_Neighbors.pdf",
+                "page": 8,
+                "course": "Machine_Learning",
+                "chunk_index": 71,
+                "score": 0.5866046,
+                "rerank_score": 0.5414336919784546,
+                "text": "Traditionnellement, l'algorithme kNN utilise la distance euclidienne , qui est la distance que l'on mesurerait si l'on pouvait utiliser une r'gle e pour relier deux points."
+            },
+            {
+                "id": 3,
+                "file": "ML_CH05_K_Nearest_Neighbors.pdf",
+                "page": 4,
+                "course": "Machine_Learning",
+                "chunk_index": 39,
+                "score": 0.5911381,
+                "rerank_score": 0.5373924374580383,
+                "text": "KNN est un type d'algorithme de ML supervis' qui peut ˆtre utilis' ' e e e a la fois pour les probl'mes pr'dictifs de classification et de r'gression. e e e Cependant, elle est principalement utilis'e pour e des probl'mes e pr'dictifs de classification e dans l'industrie."
+            }
+        ],
+        "expected_file": "ML_CH05_K_Nearest_Neighbors.pdf",
+        "expected_file_found": true,
+        "expected_page": 5,
+        "expected_page_found": false,
+        "matched_keywords": [
+            "voisins les plus proches",
+            "classification"
+        ],
+        "missing_keywords": [
+            "similarité"
+        ],
+        "keyword_coverage": 66.67
+    },
+    {
+        "question_id": 4,
+        "course": "Machine_Learning",
+        "question": "Quel est le principe fondamental de l'algorithme K-Nearest Neighbors (KNN) ?",
+        "provider": "groq",
+        "provider_used": "groq",
+        "model": "openai/gpt-oss-20b",
+        "status": "success",
+        "error": null,
+        "answer": "Le principe fondamental de l’algorithme **K‑Nearest Neighbors (KNN)** est de **classer ou prédire un point en se basant sur les k points les plus proches de ce point dans l’espace des caractéristiques**.  \n- KNN est un algorithme supervisé qui peut être utilisé pour la classification comme pour la régression, mais il est surtout employé pour la classification dans l’industrie [Source 3].  \n- Les voisins les plus proches sont déterminés à l’aide d’une mesure de distance, la distance euclidienne étant la plus couramment utilisée [Source 2].  \n- Le nom même de l’algorithme, « k plus proches voisins », reflète ce principe central [Source 1].",
+        "retrieval_time_ms": 4676.21,
+        "generation_time_ms": 873,
+        "total_time_ms": 5606.67,
+        "ttft_ms": 5353.44,
+        "fallback": false,
+        "number_of_sources": 3,
+        "sources": [
+            {
+                "id": 1,
+                "file": "ML_CH04_Logistic_Regression.pdf",
+                "page": 7,
+                "course": "Machine_Learning",
+                "chunk_index": 61,
+                "score": 0.5844177,
+                "rerank_score": 0.583232045173645,
+                "text": "k plus proches voisins ( k -Nearest Neighbours (KNN))"
+            },
+            {
+                "id": 2,
+                "file": "ML_CH05_K_Nearest_Neighbors.pdf",
+                "page": 8,
+                "course": "Machine_Learning",
+                "chunk_index": 71,
+                "score": 0.5866046,
+                "rerank_score": 0.5414336919784546,
+                "text": "Traditionnellement, l'algorithme kNN utilise la distance euclidienne , qui est la distance que l'on mesurerait si l'on pouvait utiliser une r'gle e pour relier deux points."
+            },
+            {
+                "id": 3,
+                "file": "ML_CH05_K_Nearest_Neighbors.pdf",
+                "page": 4,
+                "course": "Machine_Learning",
+                "chunk_index": 39,
+                "score": 0.5911381,
+                "rerank_score": 0.5373924374580383,
+                "text": "KNN est un type d'algorithme de ML supervis' qui peut ˆtre utilis' ' e e e a la fois pour les probl'mes pr'dictifs de classification et de r'gression. e e e Cependant, elle est principalement utilis'e pour e des probl'mes e pr'dictifs de classification e dans l'industrie."
+            }
+        ],
+        "expected_file": "ML_CH05_K_Nearest_Neighbors.pdf",
+        "expected_file_found": true,
+        "expected_page": 5,
+        "expected_page_found": false,
+        "matched_keywords": [
+            "voisins les plus proches",
+            "classification"
+        ],
+        "missing_keywords": [
+            "similarité"
+        ],
+        "keyword_coverage": 66.67
+    },
+    {
+        "question_id": 4,
+        "course": "Machine_Learning",
+        "question": "Quel est le principe fondamental de l'algorithme K-Nearest Neighbors (KNN) ?",
+        "provider": "gemini",
+        "provider_used": "gemini",
+        "model": "gemini-3.5-flash",
+        "status": "success",
+        "error": null,
+        "answer": "Selon les documents fournis, le principe de l'algorithme **K-Nearest Neighbors (KNN)** ou « k plus proches voisins » [Source 1] s'appuie sur les éléments suivants :\n\n* **Nature de l'algorithme :** Il s'agit d'un algorithme d'apprentissage automatique supervisé (*ML supervisé*) [Source 3].\n* **Applications :** Il peut être utilisé pour des problèmes prédictifs à la fois de **classification** et de **régression**, bien qu'il soit principalement utilisé pour la classification dans l'industrie [Source 3].\n* **Mesure de proximité :** Pour mesurer la distance entre les points (les « voisins »), l'algorithme utilise traditionnellement la **distance euclidienne**, qui représente la distance directe mesurée entre deux points (comme avec une règle) [Source 2].",
+        "retrieval_time_ms": 5051.33,
+        "generation_time_ms": 10621,
+        "total_time_ms": 15691.22,
+        "ttft_ms": 14863.48,
+        "fallback": false,
+        "number_of_sources": 3,
+        "sources": [
+            {
+                "id": 1,
+                "file": "ML_CH04_Logistic_Regression.pdf",
+                "page": 7,
+                "course": "Machine_Learning",
+                "chunk_index": 61,
+                "score": 0.5844177,
+                "rerank_score": 0.583232045173645,
+                "text": "k plus proches voisins ( k -Nearest Neighbours (KNN))"
+            },
+            {
+                "id": 2,
+                "file": "ML_CH05_K_Nearest_Neighbors.pdf",
+                "page": 8,
+                "course": "Machine_Learning",
+                "chunk_index": 71,
+                "score": 0.5866046,
+                "rerank_score": 0.5414336919784546,
+                "text": "Traditionnellement, l'algorithme kNN utilise la distance euclidienne , qui est la distance que l'on mesurerait si l'on pouvait utiliser une r'gle e pour relier deux points."
+            },
+            {
+                "id": 3,
+                "file": "ML_CH05_K_Nearest_Neighbors.pdf",
+                "page": 4,
+                "course": "Machine_Learning",
+                "chunk_index": 39,
+                "score": 0.5911381,
+                "rerank_score": 0.5373924374580383,
+                "text": "KNN est un type d'algorithme de ML supervis' qui peut ˆtre utilis' ' e e e a la fois pour les probl'mes pr'dictifs de classification et de r'gression. e e e Cependant, elle est principalement utilis'e pour e des probl'mes e pr'dictifs de classification e dans l'industrie."
+            }
+        ],
+        "expected_file": "ML_CH05_K_Nearest_Neighbors.pdf",
+        "expected_file_found": true,
+        "expected_page": 5,
+        "expected_page_found": false,
+        "matched_keywords": [
+            "classification"
+        ],
+        "missing_keywords": [
+            "voisins les plus proches",
+            "similarité"
+        ],
+        "keyword_coverage": 33.33
+    },
+    {
+        "question_id": 4,
+        "course": "Machine_Learning",
+        "question": "Quel est le principe fondamental de l'algorithme K-Nearest Neighbors (KNN) ?",
+        "provider": "openrouter",
+        "provider_used": "openrouter",
+        "model": "openrouter/free",
+        "status": "success",
+        "error": null,
+        "answer": "Le principe fondamental de l’algorithme K‑Nearest Neighbors (KNN) est de prédire la classe (ou la valeur) d’un point en se basant sur les k points les plus proches de son espace de caractéristiques, en utilisant une mesure de distance (par exemple la distance euclidienne) [Source 2][Source 3].",
+        "retrieval_time_ms": 5496.9,
+        "generation_time_ms": 2203,
+        "total_time_ms": 7728.97,
+        "ttft_ms": 7048.26,
+        "fallback": false,
+        "number_of_sources": 3,
+        "sources": [
+            {
+                "id": 1,
+                "file": "ML_CH04_Logistic_Regression.pdf",
+                "page": 7,
+                "course": "Machine_Learning",
+                "chunk_index": 61,
+                "score": 0.5844177,
+                "rerank_score": 0.583232045173645,
+                "text": "k plus proches voisins ( k -Nearest Neighbours (KNN))"
+            },
+            {
+                "id": 2,
+                "file": "ML_CH05_K_Nearest_Neighbors.pdf",
+                "page": 8,
+                "course": "Machine_Learning",
+                "chunk_index": 71,
+                "score": 0.5866046,
+                "rerank_score": 0.5414336919784546,
+                "text": "Traditionnellement, l'algorithme kNN utilise la distance euclidienne , qui est la distance que l'on mesurerait si l'on pouvait utiliser une r'gle e pour relier deux points."
+            },
+            {
+                "id": 3,
+                "file": "ML_CH05_K_Nearest_Neighbors.pdf",
+                "page": 4,
+                "course": "Machine_Learning",
+                "chunk_index": 39,
+                "score": 0.5911381,
+                "rerank_score": 0.5373924374580383,
+                "text": "KNN est un type d'algorithme de ML supervis' qui peut ˆtre utilis' ' e e e a la fois pour les probl'mes pr'dictifs de classification et de r'gression. e e e Cependant, elle est principalement utilis'e pour e des probl'mes e pr'dictifs de classification e dans l'industrie."
+            }
+        ],
+        "expected_file": "ML_CH05_K_Nearest_Neighbors.pdf",
+        "expected_file_found": true,
+        "expected_page": 5,
+        "expected_page_found": false,
+        "matched_keywords": [],
+        "missing_keywords": [
+            "voisins les plus proches",
+            "similarité",
+            "classification"
+        ],
+        "keyword_coverage": 0.0
+    }
+]

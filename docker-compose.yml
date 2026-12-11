@@ -92,14 +92,20 @@ services:
       - qdrant
       - embedding
       - redis
+    volumes:
+      - reranker_cache:/app/.cache/huggingface
 
   llm-gateway:
-    build: ./services/llm-gateway
+    build:
+      context: .
+      dockerfile: services/llm-gateway/Dockerfile
     env_file: .env
     ports: ["8004:8000"]
 
   gateway:
-    build: ./services/gateway
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
     env_file: .env
     ports: ["8000:8000"]
     depends_on:
@@ -121,3 +127,4 @@ volumes:
   ollama_data:
   hf_cache:
   uploads:
+  reranker_cache:

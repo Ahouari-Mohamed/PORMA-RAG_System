@@ -1,0 +1,11 @@
+-r requirements.txt
+
+# Testing
+pytest
+pytest-asyncio
+
+# Environment variables
+python-dotenv
+
+# Evaluation and plotting
+matplotlib

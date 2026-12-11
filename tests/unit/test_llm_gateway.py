@@ -1,0 +1,151 @@
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+
+SERVICE_DIR = Path(__file__).resolve().parents[2] / "services" / "llm-gateway"
+sys.path.insert(0, str(SERVICE_DIR))
+
+import main  # noqa: E402
+
+
+def parse_event(line: str) -> dict:
+    assert line.startswith("data: ")
+    return json.loads(line[6:])
+
+
+@pytest.fixture(autouse=True)
+def reset_gateway_state(monkeypatch):
+    monkeypatch.setattr(main, "circuit_breaker", main.CircuitBreaker())
+
+
+@pytest.mark.asyncio
+async def test_falls_back_when_requested_provider_fails_before_first_token(monkeypatch):
+    monkeypatch.setattr(main, "FALLBACK", ["gemini"])
+    monkeypatch.setenv("GEMINI_API_KEY", "server-gemini-key")
+    calls = []
+
+    async def fake_stream(provider, model, api_key, messages, temperature):
+        calls.append((provider, model, api_key))
+        if provider == "groq":
+            raise RuntimeError("provider unavailable")
+        yield "Hello from fallback"
+
+    monkeypatch.setattr(main, "stream_one", fake_stream)
+    req = main.ChatRequest(
+        provider="groq",
+        messages=[{"role": "user", "content": "hi"}],
+    )
+
+    events = [parse_event(event) async for event in main.chat_events(req, "user-groq-key")]
+
+    assert calls == [
+        ("groq", None, "user-groq-key"),
+        ("gemini", None, "server-gemini-key"),
+    ]
+    assert events[0] == {"type": "token", "text": "Hello from fallback"}
+    assert events[-1]["type"] == "done"
+    assert events[-1]["provider_used"] == "gemini"
+    assert events[-1]["fallback"] is True
+
+
+@pytest.mark.asyncio
+async def test_user_api_key_is_never_written_to_logs(monkeypatch, caplog):
+    secret = "do-not-log-this-user-api-key"
+    monkeypatch.setattr(main, "FALLBACK", [])
+
+    async def fake_stream(provider, model, api_key, messages, temperature):
+        assert api_key == secret
+        raise RuntimeError(f"upstream rejected credential {secret}")
+        yield "unreachable"
+
+    monkeypatch.setattr(main, "stream_one", fake_stream)
+    req = main.ChatRequest(
+        provider="groq",
+        messages=[{"role": "user", "content": "hi"}],
+    )
+
+    with caplog.at_level("WARNING", logger="llm-gateway"):
+        events = [parse_event(event) async for event in main.chat_events(req, secret)]
+
+    assert events[-1]["type"] == "error"
+    assert events[-1]["code"] == "all_providers_failed"
+    assert secret not in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_all_unavailable_providers_emit_clear_error(monkeypatch):
+    monkeypatch.setattr(main, "FALLBACK", [])
+
+    async def unavailable(provider, model, api_key, messages, temperature):
+        raise ConnectionError("provider offline")
+        yield "unreachable"
+
+    monkeypatch.setattr(main, "stream_one", unavailable)
+    req = main.ChatRequest(
+        provider="groq",
+        messages=[{"role": "user", "content": "hi"}],
+    )
+
+    events = [parse_event(event) async for event in main.chat_events(req, "test-key")]
+
+    assert events[-1] == {
+        "type": "error",
+        "code": "all_providers_failed",
+        "message": "No available provider could answer. Check provider keys and connectivity.",
+    }
+
+
+@pytest.mark.asyncio
+async def test_stream_failure_after_first_token_does_not_switch_provider(monkeypatch):
+    monkeypatch.setattr(main, "FALLBACK", ["gemini"])
+    monkeypatch.setenv("GEMINI_API_KEY", "server-gemini-key")
+    calls = []
+
+    async def partial_then_fail(provider, model, api_key, messages, temperature):
+        calls.append(provider)
+        if provider == "groq":
+            yield "partial answer"
+            raise RuntimeError("connection lost")
+        raise AssertionError("must not switch providers after streaming starts")
+        yield "unreachable"
+
+    monkeypatch.setattr(main, "stream_one", partial_then_fail)
+    req = main.ChatRequest(provider="groq", messages=[{"role": "user", "content": "hi"}])
+
+    events = [parse_event(event) async for event in main.chat_events(req, "user-key")]
+
+    assert calls == ["groq"]
+    assert events[0] == {"type": "token", "text": "partial answer"}
+    assert events[-1]["type"] == "error"
+    assert events[-1]["code"] == "stream_interrupted"
+
+
+@pytest.mark.asyncio
+async def test_circuit_breaker_opens_after_configured_failures():
+    breaker = main.CircuitBreaker(threshold=2, reset_after=10)
+
+    await breaker.record_failure("groq")
+    assert await breaker.is_open("groq") is False
+    await breaker.record_failure("groq")
+    assert await breaker.is_open("groq") is True
+
+    await breaker.record_success("groq")
+    assert await breaker.is_open("groq") is False
+
+
+@pytest.mark.asyncio
+async def test_unknown_provider_returns_invalid_provider_error():
+    req = main.ChatRequest(provider="not-configured", messages=[{"role": "user", "content": "hi"}])
+
+    events = [parse_event(event) async for event in main.chat_events(req, None)]
+
+    assert events == [
+        {
+            "type": "error",
+            "code": "invalid_provider",
+            "message": "The requested provider is not supported.",
+        }
+    ]
