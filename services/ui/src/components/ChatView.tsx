@@ -109,25 +109,32 @@ const CodeBlock: React.FC<{ children?: React.ReactNode; className?: string }> = 
   );
 };
 
-const USER_AVATAR_SRC = '/assets/aistudio/Cute_White_Cartoon_Avatar_Icon_31972c97.png';
+const USER_AVATAR_SRC = '/assets/Cute_White_Cartoon_Avatar_Icon_31972c97.png';
+const ASSISTANT_AVATAR_SRC = '/assets/Friendly_Professor_Portrait_Icon_f81ebe8a.png';
 
-const UserProfileAvatar: React.FC = () => {
+interface PersonaAvatarProps {
+  src: string;
+  alt: string;
+  fallback: string;
+}
+
+const PersonaAvatar: React.FC<PersonaAvatarProps> = ({ src, alt, fallback }) => {
   const [imgError, setImgError] = useState(false);
 
   return (
     <div
-      title="Yassine Ayoubi"
-      aria-label="User profile"
+      title={alt}
+      aria-label={alt}
       className="w-11 h-11 bg-transparent flex items-center justify-center shrink-0 mt-0.5"
     >
       {imgError ? (
         <span className="text-[12px] font-semibold tracking-tight text-zinc-200 select-none">
-          YA
+          {fallback}
         </span>
       ) : (
         <img
-          src={USER_AVATAR_SRC}
-          alt="Yassine Ayoubi"
+          src={src}
+          alt={alt}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className="w-full h-full object-contain mix-blend-screen"
@@ -251,7 +258,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                         {msg.content}
                       </div>
                     </div>
-                    <UserProfileAvatar />
+                    <PersonaAvatar src={USER_AVATAR_SRC} alt="Yassine Ayoubi" fallback="YA" />
                   </div>
                 );
               }
@@ -259,7 +266,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
               const segments = msg.content ? parseMessageSegments(msg.id, msg.content) : [];
 
               return (
-                <div key={msg.id} className="flex items-start">
+                <div key={msg.id} className="flex items-start gap-3">
+                  <PersonaAvatar src={ASSISTANT_AVATAR_SRC} alt="PORMA Professor" fallback="PR" />
 
                   <div className="flex-1 min-w-0">
                     {msg.pipelineSteps && msg.pipelineSteps.length > 0 && (

@@ -1,0 +1,6 @@
+node_modules
+dist
+.aistudio
+.env
+.env.*
+!.env.example

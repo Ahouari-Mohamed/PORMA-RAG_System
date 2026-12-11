@@ -109,7 +109,10 @@ services:
 
   ui:
     build: ./services/ui
-    ports: ["3000:80"]
+    env_file: .env
+    environment:
+      QDRANT_URL: ""
+    ports: ["3000:3000"]
     depends_on:
       - gateway
 
