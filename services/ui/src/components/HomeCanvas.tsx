@@ -55,6 +55,25 @@ export const HomeCanvas: React.FC<HomeCanvasProps> = ({
 
   return (
     <div className="relative flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+      {/* Background glow: blue, top right */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 65% 60% at 100% 0%, rgba(37,137,255,0.20), transparent 70%)',
+        }}
+      />
+      {/* Background glow: warm red, bottom left */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 60% 55% at 0% 100%, rgba(225,80,60,0.16), transparent 70%)',
+        }}
+      />
+
       {/* Floating sidebar open button when collapsed or on mobile */}
       {!sidebarOpen && (
         <div className="absolute top-3.5 left-4 z-20">
@@ -65,8 +84,7 @@ export const HomeCanvas: React.FC<HomeCanvasProps> = ({
             aria-label="Ouvrir le panneau latéral"
             className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#111216]/90 border border-white/10 text-zinc-300 hover:text-white hover:border-white/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
-            <PanelLeftOpen className="w-4 h-4 text-white" />
-            <span className="text-[13px] font-medium">PORMA</span>
+            <PanelLeftOpen className="w-4 h-4" />
           </button>
         </div>
       )}
@@ -88,7 +106,7 @@ export const HomeCanvas: React.FC<HomeCanvasProps> = ({
       </div>
 
       {/* Main centered workspace */}
-      <div className="flex-1 min-h-0 overflow-y-auto quri-scrollbar flex flex-col px-4 sm:px-6 pt-12 pb-4">
+      <div className="relative z-10 flex-1 min-h-0 overflow-y-auto quri-scrollbar flex flex-col px-4 sm:px-6 pt-12 pb-4">
         <div className="w-full max-w-[660px] mx-auto my-auto flex flex-col items-center">
           {/* Active lecture scope bar (only shown when user picks a specific lecture) */}
           {selectedLecture && (
@@ -223,7 +241,7 @@ export const HomeCanvas: React.FC<HomeCanvasProps> = ({
       </div>
 
       {/* 5-card overlapping curved fanned deck fixed at the bottom of the page */}
-      <div className="shrink-0 w-full flex items-end justify-center pt-8 pb-0 px-4 overflow-hidden">
+      <div className="relative z-10 shrink-0 w-full flex items-end justify-center pt-8 pb-0 px-4 overflow-hidden">
         <div className="flex items-end justify-center -space-x-6 sm:-space-x-3">
           {[
             {

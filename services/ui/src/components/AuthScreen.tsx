@@ -1,17 +1,18 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
-  GraduationCap,
   Loader2,
   Lock,
   Mail,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { validateAcademicEmail } from '../utils/academicEmail';
+
+type FieldErrors = { email?: string; password?: string };
 
 export const AuthScreen: React.FC = () => {
   const {
@@ -27,26 +28,45 @@ export const AuthScreen: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorState, setErrorState] = useState<{ message: string; code?: string } | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   const emailCheck =
     email.trim().length > 0 ? validateAcademicEmail(email, academicDomains) : null;
+
+  const getEmailError = (value: string): string | undefined => {
+    if (!value.trim()) return 'Saisissez votre e-mail universitaire.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
+      return "Cette adresse e-mail n'est pas valide.";
+    }
+    const validation = validateAcademicEmail(value, academicDomains);
+    if (!validation.valid) {
+      return validation.reason || 'Veuillez saisir une adresse e-mail universitaire valide.';
+    }
+    return undefined;
+  };
+
+  const getPasswordError = (value: string): string | undefined =>
+    !value ? 'Saisissez votre mot de passe.' : undefined;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorState(null);
 
-    const validation = validateAcademicEmail(email, academicDomains);
-    if (!validation.valid) {
-      setErrorState({
-        message: validation.reason || 'Veuillez saisir une adresse e-mail universitaire valide.',
-      });
+    const next: FieldErrors = {
+      email: getEmailError(email),
+      password: getPasswordError(password),
+    };
+    setFieldErrors(next);
+
+    if (next.email) {
+      emailRef.current?.focus();
       return;
     }
-
-    if (!password) {
-      setErrorState({
-        message: 'Veuillez saisir le mot de passe attribué par votre administrateur universitaire.',
-      });
+    if (next.password) {
+      passwordRef.current?.focus();
       return;
     }
 
@@ -65,23 +85,54 @@ export const AuthScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-full w-full bg-dot-matrix text-[#F4F4F5] flex flex-col items-center justify-center px-4 py-10">
-      <div className="w-full max-w-[420px]">
+    <div className="relative overflow-hidden min-h-full w-full bg-dot-matrix text-[#F4F4F5] flex flex-col items-center justify-center px-4 py-10">
+      {/* Background glow: blue, top right */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 65% 60% at 100% 0%, rgba(37,137,255,0.20), transparent 70%)',
+        }}
+      />
+      {/* Background glow: warm red, bottom left */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 60% 55% at 0% 100%, rgba(225,80,60,0.16), transparent 70%)',
+        }}
+      />
+
+      {/* Decorative mascot: cropped in CSS so its feet touch the bottom edge */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute bottom-0 right-6 lg:right-14 hidden md:block w-44 lg:w-64 aspect-[1.53] overflow-hidden opacity-60"
+      >
+        <img
+          src="/assets/porma-mascot.png"
+          alt=""
+          className="absolute max-w-none"
+          style={{ width: '127.2%', left: '-13.7%', top: '-47%' }}
+        />
+      </div>
+
+      <div className="relative z-10 w-full max-w-[420px]">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center mb-7">
-          <div className="w-11 h-11 rounded-2xl bg-[#16171C] border border-white/[0.12] flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] mb-3.5">
-            <GraduationCap className="w-5 h-5 text-white" />
-          </div>
-          <h1 className="text-[24px] font-semibold tracking-tight text-white [text-wrap:balance]">
-            Connexion à PORMA
-          </h1>
+          <img
+            src="/assets/Porma.png"
+            alt="PORMA"
+            className="h-24 w-auto object-contain"
+          />
           <p className="mt-1.5 text-[13.5px] text-zinc-400 max-w-[350px] leading-relaxed">
             Connectez-vous avec l&apos;e-mail universitaire et le mot de passe attribués par votre administrateur. Réservé aux étudiants en 3e année de Bachelor.
           </p>
         </div>
 
         {/* Sign-In Only Card */}
-        <div className="rounded-2xl bg-[#14151A]/95 border border-white/[0.1] p-6 shadow-[0_18px_48px_rgba(0,0,0,0.65)]">
+        <div className="rounded-2xl bg-[#14151A]/95 border border-white/[0.1] p-6 shadow-[0_18px_48px_rgba(0,0,0,0.65)] backdrop-blur-sm">
           {!configured && (
             <div className="mb-4 rounded-xl bg-amber-500/10 border border-amber-500/25 px-3.5 py-2.5 text-[12px] text-amber-200 leading-relaxed">
               {configError ? (
@@ -95,7 +146,8 @@ export const AuthScreen: React.FC = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            {/* Email */}
             <div>
               <label
                 htmlFor="auth-email"
@@ -104,38 +156,65 @@ export const AuthScreen: React.FC = () => {
                 E-mail universitaire
               </label>
               <div className="relative flex items-center">
-                <Mail className="w-4 h-4 text-zinc-500 absolute left-3 pointer-events-none" />
+                <Mail
+                  className={`w-4 h-4 absolute left-3 pointer-events-none ${
+                    fieldErrors.email ? 'text-red-400' : 'text-zinc-500'
+                  }`}
+                />
                 <input
                   id="auth-email"
+                  ref={emailRef}
                   type="email"
-                  required
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
                     if (errorState) setErrorState(null);
+                    if (fieldErrors.email) {
+                      setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                    }
                   }}
                   placeholder="nom@etu.univ.ac.ma"
                   autoComplete="email"
-                  className="w-full rounded-xl bg-[#0E0F13] border border-white/[0.1] focus:border-[#2589FF] pl-9 pr-9 py-2.5 text-[13.5px] text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
+                  aria-invalid={!!fieldErrors.email}
+                  aria-describedby={fieldErrors.email ? 'auth-email-error' : undefined}
+                  className={`w-full rounded-xl bg-[#0E0F13] border pl-9 pr-9 py-2.5 text-[13.5px] text-white placeholder:text-zinc-600 focus:outline-none transition-colors ${
+                    fieldErrors.email
+                      ? 'border-red-400/60 focus:border-red-400'
+                      : 'border-white/[0.1] focus:border-[#2589FF]'
+                  }`}
                 />
-                {emailCheck && (
-                  <span className="absolute right-3">
-                    {emailCheck.valid ? (
-                      <CheckCircle2
-                        className="w-4 h-4 text-emerald-400"
-                        aria-label="E-mail académique valide"
-                      />
-                    ) : (
-                      <AlertCircle
-                        className="w-4 h-4 text-amber-400"
-                        aria-label="E-mail non académique"
-                      />
-                    )}
-                  </span>
+                {fieldErrors.email ? (
+                  <AlertCircle className="w-4 h-4 text-red-400 absolute right-3 pointer-events-none" />
+                ) : (
+                  emailCheck && (
+                    <span className="absolute right-3">
+                      {emailCheck.valid ? (
+                        <CheckCircle2
+                          className="w-4 h-4 text-emerald-400"
+                          aria-label="E-mail académique valide"
+                        />
+                      ) : (
+                        <AlertCircle
+                          className="w-4 h-4 text-amber-400"
+                          aria-label="E-mail non académique"
+                        />
+                      )}
+                    </span>
+                  )
                 )}
               </div>
+              {fieldErrors.email && (
+                <p
+                  id="auth-email-error"
+                  role="alert"
+                  className="mt-1.5 text-[12px] text-red-300"
+                >
+                  {fieldErrors.email}
+                </p>
+              )}
             </div>
 
+            {/* Password */}
             <div>
               <label
                 htmlFor="auth-password"
@@ -144,19 +223,32 @@ export const AuthScreen: React.FC = () => {
                 Mot de passe
               </label>
               <div className="relative flex items-center">
-                <Lock className="w-4 h-4 text-zinc-500 absolute left-3 pointer-events-none" />
+                <Lock
+                  className={`w-4 h-4 absolute left-3 pointer-events-none ${
+                    fieldErrors.password ? 'text-red-400' : 'text-zinc-500'
+                  }`}
+                />
                 <input
                   id="auth-password"
+                  ref={passwordRef}
                   type={showPassword ? 'text' : 'password'}
-                  required
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
                     if (errorState) setErrorState(null);
+                    if (fieldErrors.password) {
+                      setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                    }
                   }}
                   placeholder="Saisissez le mot de passe attribué"
                   autoComplete="current-password"
-                  className="w-full rounded-xl bg-[#0E0F13] border border-white/[0.1] focus:border-[#2589FF] pl-9 pr-10 py-2.5 text-[13.5px] text-white placeholder:text-zinc-600 focus:outline-none transition-colors"
+                  aria-invalid={!!fieldErrors.password}
+                  aria-describedby={fieldErrors.password ? 'auth-password-error' : undefined}
+                  className={`w-full rounded-xl bg-[#0E0F13] border pl-9 pr-10 py-2.5 text-[13.5px] text-white placeholder:text-zinc-600 focus:outline-none transition-colors ${
+                    fieldErrors.password
+                      ? 'border-red-400/60 focus:border-red-400'
+                      : 'border-white/[0.1] focus:border-[#2589FF]'
+                  }`}
                 />
                 <button
                   type="button"
@@ -171,8 +263,18 @@ export const AuthScreen: React.FC = () => {
                   )}
                 </button>
               </div>
+              {fieldErrors.password && (
+                <p
+                  id="auth-password-error"
+                  role="alert"
+                  className="mt-1.5 text-[12px] text-red-300"
+                >
+                  {fieldErrors.password}
+                </p>
+              )}
             </div>
 
+            {/* Server / auth error */}
             {errorState && (
               <div
                 role="alert"

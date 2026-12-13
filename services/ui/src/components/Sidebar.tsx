@@ -205,9 +205,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={onGoHome}
             title="PORMA — Assistant pédagogique et recherche documentaire"
-            className="flex items-center text-white hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-md px-1 py-0.5 whitespace-nowrap shrink-0"
+            className="flex items-center text-white hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-md py-0.5 whitespace-nowrap shrink-0"
           >
-            <span className="text-[15px] font-semibold tracking-tight">PORMA</span>
+            <img
+              src="/assets/Porma.png"
+              alt="PORMA"
+              className="h-15 w-auto object-contain object-left"
+            />
           </button>
 
           <div className="flex items-center gap-1 shrink-0">

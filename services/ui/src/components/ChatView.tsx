@@ -226,6 +226,24 @@ export const ChatView: React.FC<ChatViewProps> = ({
     <div className="relative flex-1 flex min-w-0 min-h-0">
       {/* Main conversation column */}
       <div className="relative flex-1 flex flex-col min-w-0 min-h-0">
+        {/* Background glow: blue, top right */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 65% 60% at 100% 0%, rgba(37,137,255,0.20), transparent 70%)',
+          }}
+        />
+        {/* Background glow: warm red, bottom left */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 60% 55% at 0% 100%, rgba(225,80,60,0.16), transparent 70%)',
+          }}
+        />
         {!sidebarOpen && (
           <div className="absolute top-3.5 left-4 z-20">
             <button
@@ -241,7 +259,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
         )}
 
         {/* Scrollable conversation thread */}
-        <div className="flex-1 min-h-0 overflow-y-auto quri-scrollbar px-4 sm:px-6 py-6">
+        <div className="relative z-10 flex-1 min-h-0 overflow-y-auto quri-scrollbar px-4 sm:px-6 py-6">
           <div className="max-w-[740px] mx-auto space-y-6">
             {chat.messages.map((msg, index) => {
               const isUser = msg.role === 'user';
@@ -422,7 +440,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
         </div>
 
         {/* Bottom docked composer */}
-        <div className="px-4 sm:px-6 pb-5 pt-2 shrink-0">
+        <div className="relative z-10 px-4 sm:px-6 pb-5 pt-2 shrink-0">
           <div className="max-w-[740px] mx-auto">
             <PromptComposer
               placeholder={
